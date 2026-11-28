@@ -1,3 +1,18 @@
+/* HK-MAINTENANCE (Sherif, 28 Nov 2026): the site shows a "we are making changes" page until Sherif lifts it.
+   Roll back: set MAINT = false below and bump the ?v= number. Page content stays in the HTML for search engines. */
+(function () {
+  var MAINT = true;
+  if (!MAINT || /^\/partners-desk/.test(location.pathname)) return;
+  var ar = /^\/ar(\/|$)/.test(location.pathname);
+  var css = "html,body{overflow:hidden!important}#hkMaint{position:fixed;inset:0;z-index:2147483647;background:#FBF8F1;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#0A2E36;text-align:center}#hkMaint .b{max-width:560px}#hkMaint h1{font-size:28px;margin:0 0 12px}#hkMaint p{font-size:17px;line-height:1.7;margin:0 0 10px}#hkMaint a{color:#0A2E36;font-weight:600}#hkMaint small{display:block;margin-top:22px;font-size:12px;color:#5a6b70}#hkAi,.hk-zara,iframe{display:none!important}";
+  var html = ar
+    ? '<div class="b" dir="rtl"><h1>حياكم</h1><p>نقوم حالياً بتحديث موقعنا، وسنعود قريباً.</p><p>للتواصل: <a href="mailto:support@hayakkom.com">support@hayakkom.com</a></p><small>حياكم لحلول الرعاية الصحية والخدمات اللوجستية · سجل تجاري 49973 · حياكم جهة تنسيق فقط، والخدمات تقدّمها جهات مرخّصة.</small></div>'
+    : '<div class="b"><h1>Hayakkom</h1><p>We are making some changes to our website and will be back soon.</p><p>Contact: <a href="mailto:support@hayakkom.com">support@hayakkom.com</a></p><small>Hayakom for Healthcare Solutions and Logistic Services · Commercial Register 49973 · Hayakkom only coordinates; services are provided by licensed providers.</small></div>';
+  var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+  function show() { if (document.getElementById("hkMaint")) return; var d = document.createElement("div"); d.id = "hkMaint"; d.innerHTML = html; document.body.appendChild(d); }
+  if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+  setInterval(show, 1500);
+})();
 /* HK-ZARA stub: the assistant button (#hkAi, Zara's picture) opens the assistant chosen by ENGINE below:
    Hayakkom's new Zara (assets/hk-zara.js, the default) or the older Jotform AI Agent. With "own": Each page's inline script still points the panel at the
    Jotform agent, so this removes that frame, swaps the button for a clean copy (dropping those listeners) and loads
