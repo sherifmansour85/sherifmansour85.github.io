@@ -1,7 +1,7 @@
 /* HK-MAINTENANCE (Sherif, 28 Nov 2026): the site shows a "we are making changes" page until Sherif lifts it.
    Roll back: set MAINT = false below and bump the ?v= number. Page content stays in the HTML for search engines. */
 (function () {
-  var MAINT = true;
+  var MAINT = false;
   if (!MAINT || /^\/partners-desk/.test(location.pathname)) return;
   var ar = /^\/ar(\/|$)/.test(location.pathname);
   var css = "html,body{overflow:hidden!important}#hkMaint{position:fixed;inset:0;z-index:2147483647;background:#FBF8F1;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#0A2E36;text-align:center}#hkMaint .b{max-width:560px}#hkMaint h1{font-size:28px;margin:0 0 12px}#hkMaint p{font-size:17px;line-height:1.7;margin:0 0 10px}#hkMaint a{color:#0A2E36;font-weight:600}#hkMaint small{display:block;margin-top:22px;font-size:12px;color:#5a6b70}#hkAi,.hk-zara,iframe{display:none!important}";
