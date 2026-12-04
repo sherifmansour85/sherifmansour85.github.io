@@ -24,6 +24,25 @@ answer engines; read `agents.md` before writing any copy.
 - Prices are indicative and in SAR unless stated; keep the "indicative / excluding flights" wording.
 - A new or removed page must be reflected in `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 
+## Page improvements for AI answers (GEO) — Rawaj's rules
+
+Apply these when improving or writing a page so AI assistants use it. Source: Aggarwal et al., "GEO: Generative
+Engine Optimization", KDD 2024 (arXiv:2311.09735), a benchmark test, not a promise of traffic.
+
+- Answer the visitor's question directly in the first two sentences, in plain, fluent language (EN and AR).
+- Statistics: replace vague wording with a specific number where a reliable one exists. Name the source and year
+  next to it and link it. Prefer official bodies and peer-reviewed research.
+- Cited sources: link the source for each factual claim (visa rules, flight times, accreditation, public figures).
+  Open the link and check it says what the page says.
+- Expert quotes: only real, short quotes, word for word, with name, role and a link to where it was published, or
+  with the person's written permission. Prefer official bodies. Quoting or naming a partner doctor or clinic needs
+  Sherif's OK. Never patient testimonials.
+- Never invent or round up a number, source or quote. If there is no reliable one, leave it out.
+- No keyword stuffing, and a more "authoritative" tone is not a fix: neither helped much or at all in the study.
+- Start with pages AI answers do not already use: in the study, top-ranked sources could lose visibility.
+- All content rules above still apply: no success rates, outcome or medical claims, savings claims or guarantees.
+  List every new number and quote with its source in the pull request so Sherif can check it before merging.
+
 ## Never delete without asking the owner
 
 These are used from outside this codebase, so no page links to them and they look unused:
