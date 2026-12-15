@@ -52,6 +52,17 @@ first; its house rules and this file override the skills. Council output is a si
 quote it on the site, in ads or in pitches. Outreach skills make drafts only (pilot rule). The WhatsApp Rawaj in the
 worker cannot load these files; its instructions change only through an approved worker update.
 
+## Zara's sales skills
+
+Zara (new enquiries) and any session handling leads use the 36 sales skills in `.claude/skills/` from Anthropic's
+knowledge-work-plugins `sales` plugin (Apache 2.0, `.claude/skills/SALES-SKILLS-LICENSE.txt`, commit f25a35d), e.g.
+`lead-triage`, `handle-objection`, `call-prep`, `call-summary`, `draft-outreach`, `inbox-sweep`, `daily-briefing`,
+`deal-signals`, `weekly-wrap`. Their "CRM" is the Hub (team storage and `partners-desk-7xk2q9/`); Hayakkom uses no
+HubSpot or Salesforce. Rules above and in `.agents/product-marketing.md` override the skills: Hayakkom coordinates,
+prices indicative in SAR excluding flights, no "guaranteed", no medical advice, drafts only for partner outreach (pilot
+rule). The WhatsApp/website Zara in the worker and the Jotform AI agent cannot load these files; their instructions
+change only through an approved update.
+
 ## Never delete without asking the owner
 
 These are used from outside this codebase, so no page links to them and they look unused:
