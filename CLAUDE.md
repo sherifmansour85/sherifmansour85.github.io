@@ -43,6 +43,15 @@ Engine Optimization", KDD 2024 (arXiv:2311.09735), a benchmark test, not a promi
 - All content rules above still apply: no success rates, outcome or medical claims, savings claims or guarantees.
   List every new number and quote with its source in the pull request so Sherif can check it before merging.
 
+## Rawaj's marketing skills
+
+Rawaj (marketing) and any session doing marketing work use the 53 skills in `.claude/skills/` from
+coreyhaines31/marketingskills (MIT, `.claude/skills/MARKETING-SKILLS-LICENSE.txt`, commit 913b902), including
+`marketing-council` (a simulated debate of 12 well-known marketers). Every skill reads `.agents/product-marketing.md`
+first; its house rules and this file override the skills. Council output is a simulation for internal decisions: never
+quote it on the site, in ads or in pitches. Outreach skills make drafts only (pilot rule). The WhatsApp Rawaj in the
+worker cannot load these files; its instructions change only through an approved worker update.
+
 ## Never delete without asking the owner
 
 These are used from outside this codebase, so no page links to them and they look unused:
