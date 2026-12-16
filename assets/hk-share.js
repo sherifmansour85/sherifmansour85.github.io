@@ -204,10 +204,8 @@
   if (window.__hkShare) return; window.__hkShare = 1;
 
   function isAr() {
-    var l = '';
-    try { l = localStorage.getItem('hk-lang') || ''; } catch (e) {}
-    return document.documentElement.lang === 'ar' || /^\/ar(\/|$)/.test(location.pathname) ||
-      /[?&]lang=ar/.test(location.search) || l === 'ar';
+    /* The page's own language decides, never a remembered choice: English pages stay English. */
+    return document.documentElement.lang === 'ar' || /^\/ar(\/|$)/.test(location.pathname);
   }
   var T = {
     en: {
