@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hayakkom Factory</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0d1416;--panel:#142024;--panel2:#1a2a2f;--line:#26393f;--text:#e8efe9;--mute:#8fa5a3;
+  --gold:#e2b75a;--teal:#2bb3a8;--red:#ef6b6b;--sea:#0b2230;--sea2:#164257;--land:#4b3d24;--land2:#6e5a36;--nile:#3aa0d8;
+}
+:root[data-theme="light"]{
+  --bg:#f4efe4;--panel:#fffdf8;--panel2:#f6f0e3;--line:#e1d6bf;--text:#1f2a2c;--mute:#6b7472;
+  --sea:#bcdbe8;--sea2:#e2f1f7;--land:#efe0bf;--land2:#e6d3aa;--nile:#2f86c0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:17px;margin-right:auto}
+.brand b{color:var(--gold)}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap;color:var(--text)}
+.btn:hover{border-color:var(--gold)}
+.btn.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding:12px 16px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.card h2{margin:0;padding:10px 14px;font-size:14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.card h2 span{color:var(--mute);font-weight:400;font-size:12px}
+#map{display:block;width:100%;height:auto;background:radial-gradient(ellipse at 45% 40%,var(--sea2) 0%,var(--sea) 75%);cursor:grab;touch-action:none}#map.drag{cursor:grabbing}
+#world{position:relative;height:min(72vh,760px);min-height:420px;background:#0b1430;overflow:hidden}
+#world canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#world canvas:active{cursor:grabbing}
+#wtags{position:absolute;inset:0;pointer-events:none;z-index:2}
+.wtag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;background:rgba(12,19,22,.82);border:1px solid #ffffff22;border-radius:8px;padding:3px 8px 5px;font-size:12px;color:#e8efe9;white-space:nowrap;backdrop-filter:blur(3px)}
+.wtag span{color:#8fa5a3;margin-left:4px}.wtag i{display:block;height:4px;border-radius:3px;background:#26393f;margin-top:3px;overflow:hidden}.wtag u{display:block;height:100%}
+.wtag.dim{opacity:.35}.wtag.selt{border-color:#e2b75a;pointer-events:none}
+.whud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;z-index:3;pointer-events:none}
+.wgrp{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}.whud .btn{background:rgba(20,32,36,.85);color:#e8efe9;border-color:#ffffff22;font-size:12px;padding:5px 8px}.whud .btn.on{background:var(--gold);color:#1b1408}
+.wmsg{color:#e8efe9;padding:40px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+#floor{display:block;width:100%;height:auto}
+.feed{height:330px;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.msg{border-left:4px solid var(--mute);background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:13px;animation:pop .35s ease-out}
+.msg .who{font-weight:600;font-size:12px}
+.msg .meta{color:var(--mute);font-size:11px;margin-left:6px;font-weight:400}
+.msg .txt{white-space:pre-wrap;word-break:break-word}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.travellers{padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.trav{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.trav.sel{border-color:var(--gold);box-shadow:0 0 0 2px #e2b75a55}
+.trav .nm{font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.trav .nm em{font-style:normal;font-size:12px;color:var(--mute);font-weight:400}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:6px;transition:width .6s}
+.stops{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.stop{padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.stop.done{background:#2bb3a833;color:var(--text);border-color:#2bb3a8}
+.stop.now{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:600}
+.panel{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100% - 32px));max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;z-index:30;display:none;box-shadow:0 12px 40px #0008}
+.panel h3{margin:0 0 6px;font-size:15px}
+.panel .x{float:right}
+.panel li{margin:3px 0}
+.gate{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.gate input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);margin:12px 0;color:var(--text)}
+.err{color:var(--red);min-height:1.4em;font-size:13px}
+.foot{padding:10px 16px 24px;color:var(--mute);font-size:12px}
+.demo-tag{background:#ef9a4b;color:#1b1408;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:6px}
+.stat{display:flex;gap:12px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.stat b{color:var(--text);font-size:15px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.robot{cursor:pointer}
+.robot .bob{animation:bob 2.4s ease-in-out infinite}
+.robot.busy .arm{animation:arm .9s ease-in-out infinite;transform-box:fill-box;transform-origin:top}
+.robot .led{animation:blink 1.6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes arm{50%{transform:rotate(-25deg)}}
+@keyframes blink{50%{opacity:.25}}
+.belt{animation:belt 1.2s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-24}}
+.paused .robot .bob,.paused .robot.busy .arm,.paused .led,.paused .belt{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.robot .bob,.robot.busy .arm,.led,.belt,.msg{animation:none}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" style="display:none">
+  <h1 style="margin:0;font-size:20px">Hayakkom <b style="color:var(--gold)">Factory</b></h1>
+  <p style="color:var(--mute);margin:6px 0 0">Enter the Hub password to open the live view.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Hub password">
+  <div class="err" id="err"></div>
+  <button class="btn on" id="go">Open</button>
+  <button class="btn" id="demo">See a demo with sample data</button>
+</div>
+
+<div id="app" style="display:none">
+  <div class="top">
+    <div class="brand">Hayakkom <b>Factory</b><span id="demoTag"></span><small id="sub">Egypt operations · live from the Hub</small></div>
+    <button class="btn" id="play" title="Pause or play the animation">❚❚ Pause</button>
+    <select class="btn" id="speed" title="Animation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <select class="btn" id="agentFilter" title="Show one agent"></select>
+    <button class="btn on" id="tRoutes">Routes</button>
+    <button class="btn on" id="tPartners">Partners</button>
+    <button class="btn" id="tPrivate" title="Show initials only, for screen sharing">Privacy</button>
+    <button class="btn on" id="t3d" title="3D map: drag the map to turn it">3D</button>
+    <button class="btn" id="theme" title="Light or dark">◐ Theme</button>
+    <button class="btn" id="savePng" title="Save the map as a picture">Save picture</button>
+    <button class="btn" id="download" title="Download this view to open on your computer, even offline">⬇ Download</button>
+    <a class="btn" href="../" style="text-decoration:none">← Hub</a>
+  </div>
+  <div class="stat" id="stats"></div>
+  <div class="card" style="margin:12px 16px 0">
+    <h2>Hayakkom Factory in 3D <span>drag to turn · right-drag or shift-drag to move · scroll or pinch to zoom · click a robot, client or partner · double-click to reset</span></h2>
+    <div id="world">
+      <div id="wtags"></div>
+      <div class="whud">
+        <span class="wgrp"><button class="btn" data-tod="auto" title="Cairo time now">Cairo now</button><button class="btn" data-tod="morning">🌅 Morning</button><button class="btn" data-tod="midday">☀️ Midday</button><button class="btn" data-tod="sunset">🌇 Sunset</button><button class="btn" data-tod="night">🌙 Night</button></span>
+        <span class="wgrp"><button class="btn" data-view="overview">Whole floor</button><button class="btn" data-view="line">The line</button><button class="btn" data-view="table">Egypt table</button><button class="btn" data-view="outside">Cairo outside</button><button class="btn" data-view="follow" title="Click a client first">Follow client</button><button class="btn" id="wshot" title="Save this 3D view as a picture">📸</button></span>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Egypt map — partners and travellers on their routes <span id="mapNote"></span></h2>
+      <svg id="map" viewBox="0 0 1000 810" role="img" aria-label="Map of Egypt with partners and travellers"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="right">
+      <div class="card">
+        <h2>Agent floor — who is working on what <span>click a robot</span></h2>
+        <svg id="floor" viewBox="0 0 640 330" role="img" aria-label="Agents at their stations on the client conveyor"></svg>
+      </div>
+      <div class="card">
+        <h2>Conversations <span>replaying the latest messages · colour = who is speaking</span></h2>
+        <div class="feed" id="feed" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin:0 16px">
+    <h2>Travellers — route and how far they have reached <span id="travNote"></span></h2>
+    <div class="travellers" id="travs"></div>
+  </div>
+  <p class="foot hk-legal-foot">Internal staff view. Hayakkom coordinates; treatment is provided by licensed medical institutions and trips, stays and transport by registered Egyptian tourism companies. Context load is an estimate from the length of each agent's open conversations. Routes are read from what each client wrote; trip progress comes from their travel dates, or from their status when no dates are given. Data refreshes every 5 minutes from the Hub (the Hub itself updates hourly).</p>
+</div>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<div class="panel" id="panel"><button class="btn x" id="px">✕</button><div id="pbody"></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- settings ---------- */
+var FILES = { customers:"customers.enc.json", partners:"data.enc.json", helpers:"helpers.enc.json", drafts:"drafts.enc.json" };
+var BASE = "../";
+var AGENTS = [
+  {id:"zara",  name:"Zara",  role:"New enquiries",    color:"#2bb3a8"},
+  {id:"rafiq", name:"Rafiq", role:"Trips end to end", color:"#5b9cf0"},
+  {id:"amin",  name:"Amin",  role:"Payments",         color:"#58c27d"},
+  {id:"jisr",  name:"Jisr",  role:"Partners",         color:"#a685f0"},
+  {id:"rawaj", name:"Rawaj", role:"Marketing",        color:"#ef9a4b"},
+  {id:"master",name:"Master",role:"Duty manager",     color:"#e2b75a"}
+];
+var AG = {}; AGENTS.forEach(function(a){ AG[a.id]=a; });
+var STAGES = ["Enquiry","Planning","Quote","Boarding","In Egypt","Home"];
+var STAGE_AGENT = ["zara","rafiq","amin","rafiq","rafiq","master"];
+var CTX_BUDGET = 200000; /* tokens an agent can hold in mind */
+var CITIES = {
+  "Cairo":[31.24,30.04],"Giza":[31.13,30.0],"New Capital":[31.75,30.02],"Sheikh Zayed":[30.97,30.04],"6th October":[30.93,29.94],
+  "Alexandria":[29.92,31.2],"North Coast":[28.95,30.83],"Fayoum":[30.84,29.31],"Ain Sokhna":[32.35,29.6],
+  "Sharm El Sheikh":[34.33,27.91],"Dahab":[34.51,28.5],"Hurghada":[33.81,27.26],"El Gouna":[33.68,27.39],"Sahl Hasheesh":[33.79,27.04],
+  "Marsa Alam":[34.89,25.07],"Luxor":[32.64,25.69],"Aswan":[32.9,24.09],"Siwa":[25.52,29.2]
+};
+var ALIASES = [
+  [/cairo|القاهرة|heliopolis|nasr city|maadi|zamalek|new cairo|tagamo|التجمع/i,"Cairo"],[/giza|الجيزة|pyramid|الأهرام|الاهرام/i,"Giza"],
+  [/new capital|العاصمة الإدارية|العاصمة الادارية/i,"New Capital"],[/sheikh zayed|زايد/i,"Sheikh Zayed"],[/6th of october|6 october|october city|أكتوبر|اكتوبر/i,"6th October"],
+  [/alexandria|\balex\b|الإسكندرية|الاسكندرية/i,"Alexandria"],[/north coast|sahel|alamein|الساحل|العلمين/i,"North Coast"],[/fayoum|faiyum|الفيوم/i,"Fayoum"],
+  [/sokhna|السخنة/i,"Ain Sokhna"],[/sharm|شرم/i,"Sharm El Sheikh"],[/dahab|دهب/i,"Dahab"],[/hurghada|الغردقة/i,"Hurghada"],[/gouna|الجونة/i,"El Gouna"],
+  [/sahl hasheesh|سهل حشيش/i,"Sahl Hasheesh"],[/marsa alam|مرسى علم/i,"Marsa Alam"],[/luxor|الأقصر|الاقصر/i,"Luxor"],[/aswan|أسوان|اسوان/i,"Aswan"],[/siwa|سيوة/i,"Siwa"]
+];
+var AIRPORTS = { CAI:{name:"Cairo Airport",ll:[31.41,30.12]}, HBE:{name:"Borg El Arab Airport",ll:[29.69,30.92]}, SSH:{name:"Sharm Airport",ll:[34.39,27.98]},
+  HRG:{name:"Hurghada Airport",ll:[33.8,27.18]}, RMF:{name:"Marsa Alam Airport",ll:[34.58,25.56]}, LXR:{name:"Luxor Airport",ll:[32.71,25.67]}, ASW:{name:"Aswan Airport",ll:[32.82,23.96]} };
+var CITY_AIRPORT = {"Alexandria":"HBE","North Coast":"HBE","Sharm El Sheikh":"SSH","Dahab":"SSH","Hurghada":"HRG","El Gouna":"HRG","Sahl Hasheesh":"HRG","Marsa Alam":"RMF","Luxor":"LXR","Aswan":"ASW"};
+var COUNTRIES = [
+  [/saudi|ksa|السعودية/i,"Saudi Arabia","🇸🇦","966"],[/emirates|uae|الإمارات|الامارات|dubai|abu dhabi/i,"UAE","🇦🇪","971"],[/kuwait|الكويت/i,"Kuwait","🇰🇼","965"],
+  [/qatar|قطر/i,"Qatar","🇶🇦","974"],[/bahrain|البحرين/i,"Bahrain","🇧🇭","973"],[/\boman\b|عُمان|سلطنة عمان/i,"Oman","🇴🇲","968"],[/jordan|الأردن|الاردن/i,"Jordan","🇯🇴","962"],
+  [/egypt|مصر/i,"Egypt","🇪🇬","20"],[/united kingdom|\buk\b|britain|england/i,"UK","🇬🇧","44"],[/russia|россия/i,"Russia","🇷🇺","7"],[/ukrain|украин/i,"Ukraine","🇺🇦","380"]
+];
+
+/* ---------- state ---------- */
+var S = { data:null, demo:false, playing:true, speed:1, routes:true, partners:true, priv:false, filter:"", sel:null, t:0, feedI:0, embed:window.HK_EMBED||null };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+/* ---------- unlock: reuse the Hub's own sign-in on this browser ---------- */
+function sessPw(){
+  try{ var v = sessionStorage.getItem("hk_session_pw"); if(v) return v; }catch(e){}
+  try{ var o = JSON.parse(localStorage.getItem("hk_stay_v1")||"null"); if(o && o.pw && o.until > Date.now()) return o.pw; }catch(e){}
+  return null;
+}
+var b64 = function(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); };
+function decrypt(pw, enc){
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function(k){
+    return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(enc.salt), iterations:200000, hash:"SHA-256"}, k, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  }).then(function(key){ return crypto.subtle.decrypt({name:"AES-GCM", iv:b64(enc.iv)}, key, b64(enc.data)); })
+    .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); });
+}
+function getEnc(name){
+  if(S.embed && S.embed[name]) return Promise.resolve(S.embed[name]);
+  return fetch(BASE + name + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function loadAll(pw){
+  var keys = Object.keys(FILES), out = {};
+  return Promise.all(keys.map(function(k){
+    return getEnc(FILES[k]).then(function(enc){ return decrypt(pw, enc); }).then(function(v){ out[k]=v; }, function(e){ out[k]=null; if(k==="customers") throw e; });
+  })).then(function(){ return out; });
+}
+function openWith(pw){
+  $("err").textContent = "Opening…";
+  return loadAll(pw).then(function(d){
+    S.pw = pw; try{ sessionStorage.setItem("hk_session_pw", pw); }catch(e){}
+    start(d, false);
+  }, function(){ $("err").textContent = "That password didn't open the Hub data."; $("gate").style.display="block"; });
+}
+$("go").onclick = function(){ openWith($("pw").value); };
+$("pw").addEventListener("keydown", function(e){ if(e.key==="Enter") openWith($("pw").value); });
+$("demo").onclick = function(){ start(demoData(), true); };
+
+/* ---------- reading the Hub records ---------- */
+function arr(x){ if(Array.isArray(x)) return x; if(x && Array.isArray(x.records)) return x.records; if(x && typeof x==="object") return Object.keys(x).map(function(k){ return x[k]; }).filter(function(v){ return v && typeof v==="object" && v.id; }); return []; }
+function answersText(r){ return (r.answers||[]).map(function(a){ return (a.question||"")+": "+(a.answer||""); }).join("\n"); }
+function ans(r, re){ var a = (r.answers||[]).filter(function(x){ return re.test(x.question||""); })[0]; return a ? String(a.answer||"").trim() : ""; }
+function allText(r){ return [r.name, r.summary, r.subject, r.enquiry_type, r.category, r.specialities, r.services_desc, r.source_page, answersText(r)].join(" \n"); }
+function findCities(t){
+  var hits = [];
+  ALIASES.forEach(function(a){ var m = a[0].exec(t); if(m) hits.push([m.index, a[1]]); });
+  hits.sort(function(a,b){ return a[0]-b[0]; });
+  var seen = {}; return hits.map(function(h){ return h[1]; }).filter(function(c){ if(seen[c]) return false; seen[c]=1; return true; });
+}
+function country(r){
+  var t = [r.country, ans(r,/country|nationality|الدولة|الجنسية|بلد/i)].join(" "), i;
+  for(i=0;i<COUNTRIES.length;i++) if(COUNTRIES[i][0].test(t)) return {name:COUNTRIES[i][1], flag:COUNTRIES[i][2]};
+  var ph = String(r.phone||ans(r,/whatsapp|phone|mobile|واتساب|رقم/i)).replace(/\D/g,"").replace(/^00/,"");
+  if(ph.length>9) for(i=0;i<COUNTRIES.length;i++) if(ph.indexOf(COUNTRIES[i][3])===0) return {name:COUNTRIES[i][1], flag:COUNTRIES[i][2]};
+  return {name:r.country||"Abroad", flag:"🌍"};
+}
+function stageOf(r){
+  var s = String(r.status||"").toLowerCase();
+  if(/lost|cancel|declin|not interested/.test(s)) return -1;
+  if(/done|complete|finished|returned|\bwon\b/.test(s)) return 5;
+  if(/in egypt|arrived|travell|treatment|on trip|ongoing/.test(s)) return 4;
+  if(/book|confirm|paid|deposit|ticket|board/.test(s)) return 3;
+  if(/quote|estimate|offer|proposal|price/.test(s)) return 2;
+  if(/contact|qualif|progress|discuss|plan|follow|call|waiting/.test(s)) return 1;
+  if(r.last_replied) return 1;
+  return 0;
+}
+function parseDates(r){
+  var t = ans(r,/travel date|dates|موعد|تاريخ السفر/i); if(!t) return null;
+  var parts = t.split(/\s+(?:to|until|till|-|الى|إلى)\s+|\s*[–—→]\s*/i).map(function(p){ return Date.parse(p.trim()); }).filter(function(n){ return !isNaN(n); });
+  if(!parts.length) return null;
+  var a = parts[0], b = parts[1] || (a + 7*864e5);
+  return b > a ? {start:a, end:b} : null;
+}
+function agentFor(r, kind){
+  var t = (r.source||"") + " " + (r.summary||"");
+  if(kind==="partner") return /marketing lead/i.test(r.category||"") || /rawaj/i.test(t) ? "rawaj" : "jisr";
+  if(kind==="helper") return "master";
+  if(/💳|\bamin\b/i.test(t)) return "amin";
+  if(/rafiq/i.test(t)) return "rafiq";
+  var st = stageOf(r); return st<0 ? "master" : STAGE_AGENT[st];
+}
+function ini(n){ n = String(n||"?").trim(); var p = n.split(/\s+/); return ((p[0]||"?").charAt(0) + (p.length>1 ? p[p.length-1].charAt(0) : "")).toUpperCase(); }
+function who(n){ return S.priv ? ini(n) : (n||"Unknown"); }
+function threadLen(r){ return (r.thread||[]).reduce(function(s,m){ return s + String(m.text||"").length; }, 0) + answersText(r).length + String(r.summary||"").length; }
+
+/* ---------- build the model ---------- */
+function build(d){
+  var now = Date.now(), cust = arr(d.customers), parts = arr(d.partners), helps = arr(d.helpers), drafts = arr(d.drafts);
+  var travellers = cust.filter(function(r){ var dt = Date.parse(r.date||r.received_at||""); return isNaN(dt) || now-dt < 120*864e5 || stageOf(r)>=3; }).map(function(r, n){
+    var st = stageOf(r), cities = findCities(allText(r));
+    if(!cities.length) cities = ["Cairo"];
+    var ap = CITY_AIRPORT[cities[0]] || "CAI", c = country(r);
+    var stops = [{name:c.flag+" "+c.name}, {name:AIRPORTS[ap].name, ll:AIRPORTS[ap].ll}]
+      .concat(cities.map(function(x){ return {name:x, ll:CITIES[x]}; }))
+      .concat([{name:AIRPORTS[ap].name, ll:AIRPORTS[ap].ll}, {name:"Home"}]);
+    var dates = parseDates(r), prog;
+    if(dates && st>=1 && st<5){
+      if(now < dates.start) prog = 0;
+      else if(now > dates.end) prog = 1;
+      else prog = 0.08 + 0.84*(now-dates.start)/(dates.end-dates.start);
+    } else prog = [0,0,0,0.04,0.5,1][Math.max(0,st)] || 0;
+    return {r:r, name:r.name||"Traveller", stage:st, agent:agentFor(r,"customer"), country:c, stops:stops, prog:prog, dates:dates,
+      need:r.enquiry_type||ans(r,/need|service|الخدمة/i)||"", phase:(n*1.7)%6.28};
+  }).filter(function(t){ return t.stage>=0; });
+  var partners = parts.filter(function(p){ return !/low priority/i.test(p.status||""); }).map(function(p){
+    var cs = findCities(allText(p)), city = cs[0] || null;
+    return {r:p, name:p.name||"Partner", city:city, ll:city?CITIES[city]:null, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||""};
+  });
+  var queues = {}; AGENTS.forEach(function(a){ queues[a.id] = []; });
+  travellers.forEach(function(t){ if(t.stage<5) queues[t.agent].push({label:who(t.name)+" — "+(t.need||STAGES[t.stage]), len:threadLen(t.r)}); });
+  partners.forEach(function(p){ if(/new|discuss|inquiry|review/i.test(p.status) || p.agent==="rawaj") queues[p.agent].push({label:who(p.name)+" — "+p.cat, len:threadLen(p.r)}); });
+  helps.filter(function(h){ return /new/i.test(h.status||""); }).forEach(function(h){ queues.master.push({label:"Applicant "+who(h.name)+" — "+(h.profession||""), len:threadLen(h)}); });
+  var pending = drafts.filter(function(x){ return !x.status || /pending/i.test(x.status); });
+  pending.forEach(function(x){ queues.master.push({label:"Draft waiting for your OK: "+(x.label||x.subject||""), len:String(x.body||"").length}); });
+  var msgs = [];
+  function addMsgs(list, kind){ list.forEach(function(r){ (r.thread||[]).forEach(function(m){ msgs.push({r:r, kind:kind, m:m, t:Date.parse(m.date)||0}); }); }); }
+  addMsgs(cust,"customer"); addMsgs(parts,"partner"); addMsgs(helps,"helper");
+  msgs.sort(function(a,b){ return a.t-b.t; });
+  return {travellers:travellers, partners:partners, queues:queues, msgs:msgs.slice(-80), drafts:pending.length, counts:{cust:cust.length, parts:parts.length, helps:helps.length}};
+}
+
+/* ---------- map ---------- */
+var SC = 64.6, SY = 74.3;
+/* 3D camera: the map is a slab seen from above at an angle; drag to turn it, "3D" switches back to flat */
+var CAM = {on:true, rot:-0.32, tilt:0.56, sc:1, ox:0, oy:0, depth:22, cx:410, cy:405};
+function flat(ll){ return [20 + (ll[0]-24.5)*SC, 20 + (32-ll[1])*SY]; }
+function cam(xy, h){
+  if(!CAM.on) return [xy[0], xy[1] - (h||0)*0];
+  var dx = xy[0]-CAM.cx, dy = xy[1]-CAM.cy, c = Math.cos(CAM.rot), s = Math.sin(CAM.rot);
+  return [CAM.ox + (dx*c - dy*s)*CAM.sc, CAM.oy + (dx*s + dy*c)*CAM.tilt*CAM.sc - (h||0)*CAM.sc];
+}
+function fitCam(){
+  if(!CAM.on) return;
+  var c = Math.cos(CAM.rot), s = Math.sin(CAM.rot), x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
+  EGYPT.forEach(function(ll){ var p = flat(ll), dx = p[0]-CAM.cx, dy = p[1]-CAM.cy, rx = dx*c-dy*s, ry = (dx*s+dy*c)*CAM.tilt; x0=Math.min(x0,rx); x1=Math.max(x1,rx); y0=Math.min(y0,ry); y1=Math.max(y1,ry); });
+  CAM.sc = Math.min(800/(x1-x0), 650/(y1-y0+CAM.depth), 1.15);
+  CAM.ox = 440 - (x0+x1)/2*CAM.sc; CAM.oy = 400 - (y0+y1)/2*CAM.sc;
+}
+function P(ll, h){ return cam(flat(ll), h); }
+function pts(list){ return list.map(function(ll){ return P(ll).map(function(v){ return v.toFixed(1); }).join(","); }).join(" "); }
+var EGYPT = [[25,31.6],[27.3,31.4],[29,30.9],[29.9,31.2],[30.4,31.5],[31,31.6],[31.9,31.5],[32.3,31.27],[33.8,31.15],[34.22,31.32],[34.9,29.5],[34.3,27.8],[33.2,28.6],[32.6,29.9],[32.5,29.5],[33.6,27.2],[34.2,26.1],[35,24.6],[35.6,23.9],[36.9,22],[25,22]];
+var NILE = [[31.3,22.2],[31.9,22.9],[32.9,24.09],[32.64,25.69],[32.72,26.16],[31.18,27.18],[30.75,28.1],[31.1,29.07],[31.24,30.04]];
+var ROSETTA = [[31.24,30.04],[30.9,30.6],[30.4,31.45]], DAMIETTA = [[31.24,30.04],[31.4,30.7],[31.8,31.45]];
+var LAKE = [[32.88,23.95],[32.72,23.45],[32.4,23.0],[31.9,22.55],[31.35,22.05],[31.55,22.0],[32.1,22.4],[32.62,22.9],[32.98,23.5]];
+function cat(c){
+  c = c.toLowerCase();
+  if(/dental|dent/.test(c)) return ["Dental","#38c6d9"];
+  if(/hotel|resort|stay/.test(c)) return ["Hotel / stay","#e2b75a"];
+  if(/tour|travel|cruise/.test(c)) return ["Tourism company","#ef9a4b"];
+  if(/transport|car|limo/.test(c)) return ["Transport","#9aa7ad"];
+  if(/marketing/.test(c)) return ["Marketing lead","#ec7fb0"];
+  return ["Medical","#2bb3a8"];
+}
+function drawMap(){
+  var M = S.model, h = [];
+  h.push('<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>'+
+    '<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--land2)"/><stop offset="1" stop-color="var(--land)"/></linearGradient></defs>');
+  fitCam();
+  var D = CAM.on ? CAM.depth : 0, deg = CAM.rot*180/Math.PI;
+  if(CAM.on){ /* sea floor grid gives the depth */
+    for(var lo=24; lo<=37; lo++) h.push('<polyline points="'+[P([lo,20.5],-D),P([lo,33],-D)].map(function(p){ return p.join(","); }).join(" ")+'" stroke="var(--mute)" stroke-width=".6" opacity=".18" fill="none"/>');
+    for(var la=21; la<=33; la++) h.push('<polyline points="'+[P([23.5,la],-D),P([37.5,la],-D)].map(function(p){ return p.join(","); }).join(" ")+'" stroke="var(--mute)" stroke-width=".6" opacity=".18" fill="none"/>');
+  }
+  var mp = P([28.2,32.35],-D), rp = P([36.4,25.2],-D);
+  h.push('<text x="'+mp[0].toFixed(0)+'" y="'+Math.max(30,mp[1]).toFixed(0)+'" fill="var(--mute)" font-size="15" opacity=".7" letter-spacing="4" text-anchor="middle" transform="rotate('+(CAM.on?deg*0.5:0).toFixed(1)+' '+mp[0].toFixed(0)+' '+Math.max(30,mp[1]).toFixed(0)+')">MEDITERRANEAN SEA</text>');
+  h.push('<text x="'+rp[0].toFixed(0)+'" y="'+rp[1].toFixed(0)+'" fill="var(--mute)" font-size="14" opacity=".7" transform="rotate('+(62+(CAM.on?deg*0.6:0)).toFixed(1)+' '+rp[0].toFixed(0)+' '+rp[1].toFixed(0)+')" letter-spacing="4">RED SEA</text>');
+  if(D){
+    var top = EGYPT.map(function(ll){ return P(ll); }), bot = EGYPT.map(function(ll){ return P(ll,-D); });
+    h.push('<polygon points="'+bot.map(function(p){ return (p[0]+10).toFixed(1)+","+(p[1]+14).toFixed(1); }).join(" ")+'" fill="#000" opacity=".28" filter="url(#soft)"/>');
+    for(var e=0;e<top.length;e++){ var n = (e+1)%top.length, sh = 0.55 + 0.35*Math.abs(Math.sin(Math.atan2(top[n][1]-top[e][1], top[n][0]-top[e][0])));
+      h.push('<polygon points="'+[top[e],top[n],bot[n],bot[e]].map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ")+'" fill="#3e311c" stroke="#2c2213" stroke-width=".6" opacity="'+sh.toFixed(2)+'"/>'); }
+  }
+  h.push('<polygon points="'+pts(EGYPT)+'" fill="url(#landG)" stroke="#c9ad6e" stroke-width="2"/>');
+  h.push('<polygon points="'+pts(LAKE)+'" fill="var(--nile)" opacity=".7"/>');
+  [NILE,ROSETTA,DAMIETTA].forEach(function(n){ h.push('<polyline points="'+pts(n)+'" fill="none" stroke="var(--nile)" stroke-width="4" stroke-linecap="round" opacity=".9"/>'); });
+  h.push('<rect x="868" y="20" width="122" height="770" rx="12" fill="var(--panel2)" opacity=".9" stroke="var(--line)"/>');
+  h.push('<text x="929" y="44" text-anchor="middle" fill="var(--gold)" font-size="13" font-weight="700">BOARDING</text><text x="929" y="60" text-anchor="middle" fill="var(--mute)" font-size="11">clients at home</text>');
+  var MINOR = {"Giza":1,"Sheikh Zayed":1,"6th October":1,"El Gouna":1,"Sahl Hasheesh":1,"Dahab":1};
+  Object.keys(CITIES).forEach(function(c){ var p = P(CITIES[c]); if(MINOR[c]){ h.push('<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.4" fill="var(--text)" opacity=".5"><title>'+c+'</title></circle>'); return; } h.push('<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="var(--text)" opacity=".6"/><text x="'+(p[0]+6).toFixed(1)+'" y="'+(p[1]-5).toFixed(1)+'" fill="var(--text)" opacity=".75" font-size="11">'+c+'</text>'); });
+  Object.keys(AIRPORTS).forEach(function(k){ var p = P(AIRPORTS[k].ll); h.push('<text x="'+(p[0]-8).toFixed(1)+'" y="'+(p[1]+15).toFixed(1)+'" font-size="13">✈</text>'); });
+  h.push('<g id="routes"></g><g id="partnersL"></g><g id="travL"></g>');
+  $("map").innerHTML = h.join("");
+  var pl = [], unknown = 0, legend = {};
+  M.partners.forEach(function(p, i){
+    var c = cat(p.cat); legend[c[0]] = c[1];
+    if(S.filter && S.filter!==p.agent) return;
+    var xy;
+    if(p.ll){ xy = P(p.ll); var a = i*2.39, rr = 10 + (i%4)*4; xy = [xy[0]+Math.cos(a)*rr, xy[1]+Math.sin(a)*rr]; }
+    else { xy = [40 + (unknown%10)*18, 770 - Math.floor(unknown/10)*18]; unknown++; }
+    pl.push('<g class="pt" data-p="'+i+'" style="cursor:pointer">'+building(xy, c[1], p.ll && CAM.on ? ({Hotel:24,Medical:20,Dental:16,Tourism:13,Transport:9}[c[0].split(" ")[0]]||11) : 0)+'<title>'+esc(who(p.name))+' — '+esc(p.cat)+(p.city?' — '+p.city:' — city not given yet')+'</title></g>');
+  });
+  if(unknown) pl.push('<text x="32" y="'+(752-Math.floor((unknown-1)/10)*18)+'" fill="var(--mute)" font-size="11">Partners without a city yet ('+unknown+')</text>');
+  $("partnersL").innerHTML = S.partners ? pl.join("") : "";
+  $("partnersL").onclick = function(e){ var g = e.target.closest(".pt"); if(g) showPartner(M.partners[+g.dataset.p]); };
+  $("travL").onclick = function(e){ var g = e.target.closest(".tv"); if(g) select(+g.dataset.t); };
+  var lg = Object.keys(legend).map(function(k){ return '<span><span class="dot" style="background:'+legend[k]+';border-radius:2px"></span>'+k+'</span>'; });
+  lg.push('<span><span class="dot" style="background:var(--gold)"></span>Traveller (colour = their agent)</span><span>Solid line = route done · dotted = still to go</span>'+(CAM.on?'<span>Drag the map to turn it · double-click to reset</span>':''));
+  $("legend").innerHTML = lg.join("");
+}
+function building(xy, col, hgt){
+  var x = xy[0], y = xy[1], w = 6, t = w*(CAM.on?CAM.tilt:1);
+  if(!hgt) return '<rect x="'+(x-6).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" width="12" height="12" rx="2" transform="rotate(45 '+x.toFixed(1)+' '+y.toFixed(1)+')" fill="'+col+'" stroke="#0008"/>';
+  var q = function(a){ return a.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }, yt = y-hgt;
+  return '<ellipse cx="'+(x+3)+'" cy="'+(y+2)+'" rx="10" ry="'+(4*CAM.tilt+1).toFixed(1)+'" fill="#000" opacity=".3"/>'+
+    '<polygon points="'+q([[x-w,yt],[x,yt+t],[x,y+t],[x-w,y]])+'" fill="'+col+'" stroke="#0006" stroke-width=".6"/>'+
+    '<polygon points="'+q([[x,yt+t],[x+w,yt],[x+w,y],[x,y+t]])+'" fill="'+col+'" stroke="#0006" stroke-width=".6" style="filter:brightness(.68)"/>'+
+    '<polygon points="'+q([[x-w,yt],[x,yt-t],[x+w,yt],[x,yt+t]])+'" fill="'+col+'" stroke="#fff8" stroke-width=".6" style="filter:brightness(1.25)"/>';
+}
+function routePts(t){ return t.stops.filter(function(s){ return s.ll; }).map(function(s){ return P(s.ll); }); }
+function segLens(ptsA){ var L = [], tot = 0; for(var i=1;i<ptsA.length;i++){ var d = Math.hypot(ptsA[i][0]-ptsA[i-1][0], ptsA[i][1]-ptsA[i-1][1]) || 1; L.push(d); tot += d; } return {L:L, tot:tot}; }
+function posOn(ptsA, f){
+  if(ptsA.length===1) return ptsA[0];
+  var s = segLens(ptsA), want = f*s.tot;
+  for(var i=0;i<s.L.length;i++){ if(want<=s.L[i]){ var k = want/s.L[i]; return [ptsA[i][0]+(ptsA[i+1][0]-ptsA[i][0])*k, ptsA[i][1]+(ptsA[i+1][1]-ptsA[i][1])*k]; } want -= s.L[i]; }
+  return ptsA[ptsA.length-1];
+}
+function donePart(ptsA, f){
+  var s = segLens(ptsA), want = f*s.tot, out = [ptsA[0]];
+  for(var i=0;i<s.L.length && want>0;i++){ if(want>=s.L[i]){ out.push(ptsA[i+1]); want -= s.L[i]; } else { out.push(posOn(ptsA, f)); want = 0; } }
+  return out;
+}
+/* trip progress 0..1 covers the flight in (0–0.08), the time in Egypt (0.08–0.92) and the flight home */
+function inEgypt(f){ return Math.max(0, Math.min(1, (f-0.08)/0.84)); }
+var LOUNGE_Y = 300;
+function travXY(t){
+  var ptsA = routePts(t);
+  if(t.prog <= 0.001 || t.prog >= 0.999) return [890 + (t._home%3)*39, 82 + Math.floor(t._home/3)*34];
+  var arc = CAM.on ? 90 : 0;
+  if(t.prog < 0.08){ var a = P(t.stops[1].ll), fl = t.prog/0.08; return [868 + (a[0]-868)*fl, LOUNGE_Y + (a[1]-LOUNGE_Y)*fl - Math.sin(Math.PI*fl)*arc + Math.sin(S.t*2+t.phase)*4]; }
+  if(t.prog > 0.92){ var b = P(t.stops[t.stops.length-2].ll), fb = (t.prog-0.92)/0.08; return [b[0] + (868-b[0])*fb, b[1] + (LOUNGE_Y-b[1])*fb - Math.sin(Math.PI*fb)*arc + Math.sin(S.t*2+t.phase)*4]; }
+  var xy = posOn(ptsA, inEgypt(t.prog)); return [xy[0] + Math.sin(S.t*1.5+t.phase)*1.5, xy[1] + Math.cos(S.t*1.5+t.phase)*1.5];
+}
+/* full redraw of routes and traveller markers; moveTravellers() then only shifts them each frame */
+function drawTravellers(){
+  var M = S.model, rt = [], tv = [], li = 0;
+  M.travellers.forEach(function(t, i){
+    t._shown = false;
+    if(S.filter && S.filter!==t.agent) return;
+    var col = AG[t.agent].color, ptsA = routePts(t), sel = S.sel===i, atHome = t.prog <= 0.001 || t.prog >= 0.999;
+    if(atHome){ t._home = li++; if(t._home>=66) return; }
+    if(S.routes && (!atHome || sel) && ptsA.length>1){
+      rt.push('<polyline points="'+ptsA.map(function(p){ return p.join(","); }).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="'+(sel?3:2)+'" stroke-dasharray="3 6" opacity=".6"/>');
+      var dp = donePart(ptsA, inEgypt(t.prog));
+      if(dp.length>1) rt.push('<polyline points="'+dp.map(function(p){ return p.map(function(v){ return v.toFixed(1); }).join(","); }).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="'+(sel?4:3)+'" opacity=".95"/>');
+    }
+    t._shown = true;
+    var plane = !atHome && (t.prog < 0.08 || t.prog > 0.92), r = sel ? 14 : 11, label = t.stage===5 ? "✓" : ini(t.name), xy = travXY(t);
+    var pin = CAM.on && !atHome && !plane, up = pin ? -24 : 0;
+    tv.push('<g class="tv" data-t="'+i+'" style="cursor:pointer" transform="translate('+xy[0].toFixed(1)+' '+xy[1].toFixed(1)+')"'+(sel?' filter="url(#glow)"':'')+'>'+
+      (pin ? '<ellipse rx="7" ry="2.6" fill="#000" opacity=".4"/><line x1="0" y1="0" x2="0" y2="'+(up+r)+'" stroke="'+col+'" stroke-width="2.5"/>' : '')+
+      '<circle cy="'+up+'" r="'+(r+6)+'" fill="transparent"/><circle cy="'+up+'" r="'+r+'" fill="'+col+'" stroke="#fff" stroke-width="'+(sel?3:1.5)+'"/>'+
+      (pin ? '<circle cx="-3.5" cy="'+(up-4)+'" r="3" fill="#fff" opacity=".45"/>' : '')+
+      '<text y="'+(up+4)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#0d1416">'+esc(label)+'</text>'+
+      (plane ? '<text x="10" y="-10" font-size="14">✈</text>' : '')+
+      '<title>'+esc(who(t.name))+' — '+esc(t.country.name)+' — '+STAGES[t.stage]+'</title></g>');
+  });
+  $("routes").innerHTML = rt.join(""); $("travL").innerHTML = tv.join("");
+  $("mapNote").textContent = M.travellers.length + " travellers · " + M.partners.length + " partners";
+}
+function moveTravellers(){
+  var gs = $("travL").children;
+  for(var k=0;k<gs.length;k++){ var t = S.model.travellers[+gs[k].getAttribute("data-t")]; if(!t) continue; var xy = travXY(t); gs[k].setAttribute("transform","translate("+xy[0].toFixed(1)+" "+xy[1].toFixed(1)+")"); }
+}
+
+/* ---------- agent floor: robots at their stations by the client conveyor ---------- */
+function robot(a, x, y, q){
+  var busy = q.length>0, tok = q.reduce(function(s,i){ return s+i.len; },0)/4, ctx = Math.min(1, tok/CTX_BUDGET);
+  var cc = ctx<0.6 ? "#58c27d" : ctx<0.85 ? "#e2b75a" : "#ef6b6b", dim = S.filter && S.filter!==a.id ? ' opacity=".25"' : '';
+  return '<g class="robot'+(busy?' busy':'')+'" data-a="'+a.id+'"'+dim+'><ellipse cx="'+(x+3)+'" cy="'+(y+21)+'" rx="20" ry="4.5" fill="#000" opacity=".3"/><g class="bob">'+
+    '<line x1="'+x+'" y1="'+(y-38)+'" x2="'+x+'" y2="'+(y-48)+'" stroke="'+a.color+'" stroke-width="2"/><circle class="led" cx="'+x+'" cy="'+(y-50)+'" r="4" fill="'+(busy?"#58c27d":"#8fa5a3")+'"/>'+
+    '<rect x="'+(x-20)+'" y="'+(y-38)+'" width="40" height="28" rx="9" fill="'+a.color+'"/>'+
+    '<rect x="'+(x-14)+'" y="'+(y-31)+'" width="28" height="11" rx="5" fill="#0d1416"/><circle cx="'+(x-6)+'" cy="'+(y-25.5)+'" r="2.6" fill="#7ff3e6"/><circle cx="'+(x+6)+'" cy="'+(y-25.5)+'" r="2.6" fill="#7ff3e6"/>'+
+    '<rect x="'+(x-16)+'" y="'+(y-8)+'" width="32" height="26" rx="6" fill="'+a.color+'" opacity=".85"/>'+
+    '<rect class="arm" x="'+(x+17)+'" y="'+(y-6)+'" width="6" height="18" rx="3" fill="'+a.color+'"/><rect x="'+(x-23)+'" y="'+(y-6)+'" width="6" height="18" rx="3" fill="'+a.color+'"/>'+
+    '</g><text x="'+x+'" y="'+(y+33)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">'+a.name+'</text>'+
+    '<text x="'+x+'" y="'+(y+46)+'" text-anchor="middle" font-size="9.5" fill="var(--mute)">'+a.role+'</text>'+
+    '<rect x="'+(x-30)+'" y="'+(y+52)+'" width="60" height="6" rx="3" fill="var(--line)"/><rect x="'+(x-30)+'" y="'+(y+52)+'" width="'+(60*Math.max(ctx,0.02)).toFixed(1)+'" height="6" rx="3" fill="'+cc+'"/>'+
+    '<text x="'+x+'" y="'+(y+70)+'" text-anchor="middle" font-size="9.5" fill="var(--mute)">memory '+Math.round(ctx*100)+'% · '+q.length+' open</text>'+
+    '<title>'+a.name+': '+q.length+' open items, about '+Math.round(tok/1000)+'k tokens of conversation to keep in mind (estimate)</title></g>';
+}
+var FLOOR_X = [55,160,265,370,475,585];
+function drawFloor(){
+  var M = S.model, h = [];
+  h.push('<polygon points="0,206 640,206 640,330 0,330" fill="var(--panel2)" opacity=".35"/>');
+  h.push('<polygon points="26,222 614,222 630,240 10,240" fill="var(--panel2)" stroke="var(--line)"/><rect x="10" y="240" width="620" height="9" fill="var(--line)"/>');
+  h.push('<line class="belt" x1="22" y1="237" x2="618" y2="237" stroke="var(--mute)" stroke-width="3" stroke-dasharray="12 12" opacity=".5"/>');
+  STAGES.forEach(function(s, i){ h.push('<text x="'+FLOOR_X[i]+'" y="266" text-anchor="middle" font-size="11" fill="var(--gold)" font-weight="600">'+s+'</text>'); });
+  var per = [0,0,0,0,0,0];
+  M.travellers.forEach(function(t, i){
+    if(S.filter && S.filter!==t.agent) return;
+    var n = per[t.stage]++; if(n>=24) return;
+    var x = FLOOR_X[t.stage] - 36 + (n%6)*14, y = 230 - Math.floor(n/6)*14;
+    h.push('<g class="tv2" data-t="'+i+'" style="cursor:pointer"><rect x="'+(x-6)+'" y="'+(y-6)+'" width="12" height="12" rx="3" fill="'+AG[t.agent].color+'" stroke="#fff" stroke-width=".8"/><title>'+esc(who(t.name))+' — '+STAGES[t.stage]+'</title></g>');
+  });
+  per.forEach(function(n, i){ h.push('<text x="'+FLOOR_X[i]+'" y="282" text-anchor="middle" font-size="10" fill="var(--mute)">'+(n>24 ? n+' (24 shown)' : n+' client'+(n===1?'':'s'))+'</text>'); });
+  AGENTS.forEach(function(a, i){ h.push(robot(a, 55 + i*106, 74, M.queues[a.id])); });
+  h.push('<g id="bubble"></g>');
+  h.push('<text x="320" y="312" text-anchor="middle" font-size="10" fill="var(--mute)">Each square is a client on the line. The bar under each robot shows how full its memory is: green · amber · red.</text>');
+  $("floor").innerHTML = h.join("");
+  drawBubble();
+}
+/* the speech bubble changes every few seconds; the robots themselves stay put so they can be clicked */
+function drawBubble(){
+  var M = S.model, g = $("bubble"); if(!g) return;
+  var busy = AGENTS.filter(function(a){ return M.queues[a.id].length && (!S.filter || S.filter===a.id); });
+  if(!busy.length){ g.innerHTML = ""; return; }
+  var step = Math.floor(S.t/3), a = busy[step % busy.length], q = M.queues[a.id], item = q[Math.floor(step/busy.length) % q.length];
+  var ax = 55 + AGENTS.indexOf(a)*106, bx = Math.min(Math.max(ax, 150), 490);
+  g.innerHTML = '<path d="M'+ax+' 158 l-7 12 h14z" fill="'+a.color+'"/><rect x="'+(bx-140)+'" y="170" width="280" height="40" rx="10" fill="var(--panel2)" stroke="'+a.color+'"/>'+
+    '<text x="'+bx+'" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="'+a.color+'">'+a.name+' is working on</text>'+
+    '<text x="'+bx+'" y="202" text-anchor="middle" font-size="11" fill="var(--text)">'+esc(String(item.label).slice(0,52))+'</text>';
+}
+$("floor").addEventListener("click", function(e){
+  var r = e.target.closest(".robot"); if(r) return showAgent(r.dataset.a);
+  var t = e.target.closest(".tv2"); if(t) select(+t.dataset.t);
+});
+
+/* ---------- conversations ---------- */
+function speaker(x){
+  var f = String(x.m.from||""), a = null;
+  AGENTS.forEach(function(g){ if(!a && new RegExp("^\\s*"+g.name+"\\b","i").test(f)) a = g; });
+  if(a) return {name:a.name, color:a.color, tag:"agent"};
+  if(/mail system/i.test(f)) return {name:"Mail system", color:"#ef6b6b", tag:"bounce"};
+  if(/hayakkom|support@hayakkom/i.test(f)) return {name:"Hayakkom team", color:"#58c27d", tag:"team"};
+  var n = f.replace(/<[^>]*>/g,"").replace(/\((?:website chat|chat|form)\)/i,"").trim() || x.r.name;
+  return x.kind==="partner" ? {name:who(n), color:"#a685f0", tag:"partner"} : x.kind==="helper" ? {name:who(n), color:"#ec7fb0", tag:"applicant"} : {name:who(n), color:"#e2b75a", tag:"client"};
+}
+function pushFeed(){
+  var M = S.model, f = $("feed");
+  if(!M.msgs.length){ f.innerHTML = '<p style="color:var(--mute);padding:8px">No conversations yet.</p>'; return; }
+  var list = S.filter ? M.msgs.filter(function(x){ return agentFor(x.r, x.kind)===S.filter || speaker(x).name===AG[S.filter].name; }) : M.msgs;
+  if(!list.length) return;
+  var x = list[S.feedI % list.length]; S.feedI++;
+  var sp = speaker(x), txt = String(x.m.text||"").replace(/\s+\n/g,"\n").trim();
+  if(S.priv) txt = txt.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"•••@•••").replace(/\+?\d[\d\s-]{7,}\d/g,"•••");
+  var el = document.createElement("div"); el.className = "msg"; el.style.borderLeftColor = sp.color;
+  el.innerHTML = '<div class="who" style="color:'+sp.color+'">'+esc(sp.name)+'<span class="meta">'+esc(sp.tag)+' · '+esc(x.m.date||"")+' · about '+esc(who(x.r.name))+'</span></div><div class="txt">'+esc(txt.slice(0,260))+(txt.length>260?'…':'')+'</div>';
+  f.appendChild(el); while(f.children.length>40) f.removeChild(f.firstChild); f.scrollTop = f.scrollHeight;
+}
+
+/* ---------- traveller cards: route and how far they have reached ---------- */
+function stopIndex(t){ var n = t.stops.length; if(t.prog<=0) return 0; if(t.prog>=1) return n-1; if(t.prog<0.08) return 0.5; if(t.prog>0.92) return n-1.5; return 1 + inEgypt(t.prog)*(n-3); }
+function drawCards(){
+  var M = S.model, h = [];
+  M.travellers.forEach(function(t, i){
+    if(S.filter && S.filter!==t.agent) return;
+    var si = stopIndex(t), pct = Math.round(t.prog*100);
+    var where = t.prog<=0 ? (t.stage>=3 ? "Ready to board" : "At home — "+STAGES[t.stage].toLowerCase()) : t.prog>=1 ? "Back home" : t.prog<0.08 ? "Flying to Egypt" : t.prog>0.92 ? "Flying home" : "In Egypt";
+    h.push('<div class="trav'+(S.sel===i?' sel':'')+'" data-t="'+i+'"><div class="nm"><span><span class="dot" style="background:'+AG[t.agent].color+'"></span>'+esc(who(t.name))+'</span><em>'+t.country.flag+' '+esc(t.country.name)+'</em></div>'+
+      '<div style="font-size:12px;color:var(--mute)">'+esc(t.need||"")+' · '+AG[t.agent].name+' · <b style="color:var(--text)">'+where+'</b>'+(t.dates?' · '+new Date(t.dates.start).toLocaleDateString()+' – '+new Date(t.dates.end).toLocaleDateString():'')+'</div>'+
+      '<div class="bar" title="'+pct+'% of the trip"><i style="width:'+pct+'%"></i></div><div class="stops">'+
+      t.stops.map(function(s, k){ var c = t.prog>=1 || k < Math.floor(si) ? "done" : (k === Math.round(si) && t.prog>0 ? "now" : ""); return '<span class="stop '+c+'">'+(c==="done"?"✓ ":"")+esc(s.name)+'</span>'; }).join("")+
+      '</div></div>');
+  });
+  $("travs").innerHTML = h.join("") || '<p style="color:var(--mute)">No travellers to show.</p>';
+  var inEg = M.travellers.filter(function(t){ return t.prog>=0.08 && t.prog<=0.92; }).length, air = M.travellers.filter(function(t){ return t.prog>0 && t.prog<1 && (t.prog<0.08 || t.prog>0.92); }).length;
+  $("travNote").textContent = inEg + " in Egypt · " + air + " flying · " + M.travellers.filter(function(t){ return t.prog<=0; }).length + " at home";
+}
+$("travs").addEventListener("click", function(e){ var c = e.target.closest(".trav"); if(c) select(+c.dataset.t); });
+function select(i){ S.sel = S.sel===i ? null : i; drawCards(); drawTravellers(); if(window.HK3D && HK3D.ok) HK3D.update(); if(S.sel!=null) showTraveller(S.model.travellers[i]); }
+
+/* ---------- detail panel ---------- */
+function panel(html){ $("pbody").innerHTML = html; $("panel").style.display = "block"; }
+$("px").onclick = function(){ $("panel").style.display = "none"; };
+$("pbody").addEventListener("click", function(e){ var b = e.target.closest("[data-only]"); if(b){ $("agentFilter").value = b.dataset.only; $("agentFilter").onchange(); } });
+function showAgent(id){
+  var a = AG[id], q = S.model.queues[id];
+  panel('<h3 style="color:'+a.color+'">'+a.name+' — '+a.role+'</h3><p style="color:var(--mute);margin:0 0 6px">'+q.length+' open items. Memory load is an estimate from the length of their open conversations.</p><ol>'+
+    q.slice(0,40).map(function(x){ return '<li>'+esc(x.label)+' <span style="color:var(--mute)">· ~'+(Math.round(x.len/400)/10)+'k tokens</span></li>'; }).join("")+'</ol>'+
+    '<button class="btn" data-only="'+id+'">Show only '+a.name+'</button>');
+}
+function showTraveller(t){
+  var r = t.r, last = (r.thread||[]).slice(-3);
+  panel('<h3>'+esc(who(t.name))+' '+t.country.flag+'</h3><p style="margin:0 0 6px;color:var(--mute)">'+esc(t.need)+' · '+STAGES[t.stage]+' · agent '+AG[t.agent].name+' · Hub status "'+esc(r.status||"")+'"</p>'+
+    '<p style="margin:0 0 6px"><b>Route:</b> '+t.stops.map(function(s){ return esc(s.name); }).join(" → ")+'</p>'+
+    (r.summary && !S.priv ? '<p style="margin:0 0 6px">'+esc(r.summary)+'</p>' : '')+
+    (last.length ? '<b>Latest messages</b><ul>'+last.map(function(m){ return '<li><b>'+esc(speaker({m:m,r:r,kind:"customer"}).name)+'</b> '+esc(m.date||"")+': '+esc(String(m.text||"").slice(0,160))+'</li>'; }).join("")+'</ul>' : ''));
+}
+function showPartner(p){
+  panel('<h3>'+esc(who(p.name))+'</h3><p style="margin:0;color:var(--mute)">'+esc(p.cat)+' · '+esc(p.city||"city not given yet")+' · '+esc(p.status)+' · handled by '+AG[p.agent].name+'</p>'+(p.r.summary && !S.priv ? '<p>'+esc(p.r.summary)+'</p>' : ''));
+}
+
+/* ---------- controls ---------- */
+$("play").onclick = function(){ S.playing = !S.playing; this.textContent = S.playing ? "❚❚ Pause" : "▶ Play"; document.body.classList.toggle("paused", !S.playing); };
+$("speed").onchange = function(){ S.speed = +this.value; };
+$("agentFilter").innerHTML = '<option value="">All agents</option>' + AGENTS.map(function(a){ return '<option value="'+a.id+'">'+a.name+' — '+a.role+'</option>'; }).join("");
+$("agentFilter").onchange = function(){ S.filter = $("agentFilter").value; $("feed").innerHTML = ""; S.feedI = 0; redraw(); pushFeed(); };
+function tog(id, key){ $(id).onclick = function(){ S[key] = !S[key]; this.classList.toggle("on", S[key]); redraw(); }; }
+tog("tRoutes","routes"); tog("tPartners","partners");
+$("t3d").onclick = function(){ CAM.on = !CAM.on; this.classList.toggle("on", CAM.on); drawMap(); drawTravellers(); };
+(function(){ /* drag the map to turn it (left/right) and tilt it (up/down) */
+  var m = $("map"), drag = null, raf = 0;
+  m.addEventListener("pointerdown", function(e){ if(!CAM.on || e.target.closest(".tv,.pt")) return; drag = {x:e.clientX, y:e.clientY, r:CAM.rot, t:CAM.tilt}; m.setPointerCapture(e.pointerId); m.classList.add("drag"); });
+  m.addEventListener("pointermove", function(e){ if(!drag) return;
+    CAM.rot = drag.r + (e.clientX-drag.x)*0.006; CAM.tilt = Math.max(0.32, Math.min(0.95, drag.t + (e.clientY-drag.y)*0.003));
+    if(!raf) raf = requestAnimationFrame(function(){ raf = 0; drawMap(); drawTravellers(); }); });
+  var end = function(){ drag = null; m.classList.remove("drag"); };
+  m.addEventListener("pointerup", end); m.addEventListener("pointercancel", end);
+  m.addEventListener("dblclick", function(){ CAM.rot = -0.32; CAM.tilt = 0.56; drawMap(); drawTravellers(); });
+})();
+$("tPrivate").onclick = function(){ S.priv = !S.priv; this.classList.toggle("on", S.priv); S.model = build(S.data); $("feed").innerHTML = ""; redraw(); pushFeed(); };
+$("theme").onclick = function(){ var r = document.documentElement, n = r.dataset.theme==="light" ? "dark" : "light"; r.dataset.theme = n; lsSet("hk_factory_theme", n); };
+if(lsGet("hk_factory_theme")) document.documentElement.dataset.theme = lsGet("hk_factory_theme");
+function save(blob, name){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+$("savePng").onclick = function(){
+  var cs = getComputedStyle(document.documentElement), src = new XMLSerializer().serializeToString($("map"));
+  src = src.replace(/var\(--([a-z0-9]+)\)/g, function(m, v){ return cs.getPropertyValue("--"+v).trim() || "#888"; });
+  if(src.indexOf("xmlns=")<0) src = src.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  var img = new Image();
+  img.onload = function(){ var c = document.createElement("canvas"); c.width = 2000; c.height = 1620; var g = c.getContext("2d");
+    g.fillStyle = cs.getPropertyValue("--sea").trim() || "#0f2a3a"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(function(b){ save(b, "Hayakkom-map-"+new Date().toISOString().slice(0,10)+".png"); }); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+};
+/* Download: this page plus the still-encrypted Hub files in one file; it opens offline with the Hub password */
+$("download").onclick = function(){
+  var btn = this, emb = {}; btn.textContent = "Preparing…";
+  var names = Object.keys(FILES).map(function(k){ return FILES[k]; });
+  var page = window.HK_SOURCE ? Promise.resolve(window.HK_SOURCE) : fetch(location.pathname, {cache:"no-store"}).then(function(r){ return r.text(); });
+  var lib = function(n){ return fetch(n).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ libs[n] = t; }, function(){}); }, libs = {};
+  Promise.all([page, lib("three.min.js"), lib("world.js")].concat(S.demo ? [] : names.map(function(n){ return getEnc(n).then(function(j){ emb[n]=j; }, function(){}); })))
+  .then(function(res){
+    var src = res[0];
+    if(S.demo) emb = {demo:true};
+    var inject = "<script>window.HK_EMBED=" + JSON.stringify(emb).replace(/</g,"\\u003c") + ";window.HK_SAVED=" + JSON.stringify(new Date().toISOString()) + ";window.HK_SOURCE=" + JSON.stringify(src).replace(/</g,"\\u003c") + ";<\/script>";
+    Object.keys(libs).forEach(function(n){ src = src.replace('<scr'+'ipt src="'+n+'"><\/scr'+'ipt>', function(){ return "<script>" + libs[n].replace(/<\/script/gi, "<\\/script") + "<\/script>"; }); });
+    var html = src.replace("<head>", "<head>" + inject).replace('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', "").replace('href="../"', 'href="https://www.hayakkom.com/partners-desk-7xk2q9/"');
+    save(new Blob([html], {type:"text/html"}), "Hayakkom-Factory-"+new Date().toISOString().slice(0,10)+".html");
+    btn.textContent = "⬇ Download";
+  }, function(){ btn.textContent = "⬇ Download"; alert("Couldn't prepare the download. Check your connection and try again."); });
+};
+
+/* ---------- loop ---------- */
+function stats(){
+  var M = S.model, c = M.counts, per = [0,0,0,0,0,0]; M.travellers.forEach(function(t){ per[t.stage]++; });
+  $("stats").innerHTML = STAGES.map(function(s,i){ return '<span>'+s+' <b>'+per[i]+'</b></span>'; }).join("") +
+    '<span>· Partners <b>'+c.parts+'</b></span><span>Applicants <b>'+c.helps+'</b></span><span>Drafts waiting for you <b>'+M.drafts+'</b></span>' +
+    (window.HK_SAVED ? '<span>· Offline copy saved '+esc(new Date(window.HK_SAVED).toLocaleString())+'</span>' : '');
+}
+function redraw(){ drawMap(); drawTravellers(); drawFloor(); drawCards(); stats(); if(window.HK3D && HK3D.ok) HK3D.update(); }
+function init3d(){
+  if(S.w3d || !window.HK3D) return; S.w3d = 1;
+  try{ HK3D.init({S:S, AGENTS:AGENTS, AG:AG, STAGES:STAGES, EGYPT:EGYPT, NILE:NILE, ROSETTA:ROSETTA, DAMIETTA:DAMIETTA, LAKE:LAKE, CITIES:CITIES,
+    MINOR:{"Giza":1,"Sheikh Zayed":1,"6th October":1,"El Gouna":1,"Sahl Hasheesh":1,"Dahab":1}, cat:cat, who:who, esc:esc, inEgypt:inEgypt, CTX_BUDGET:CTX_BUDGET,
+    select:select, showAgent:showAgent, showPartner:showPartner, save:save}); }catch(e){ if(window.console) console.error(e); }
+}
+var last = 0, feedAcc = 0, floorAcc = 0;
+function tick(now){
+  var dt = last ? Math.min(0.1, (now-last)/1000) : 0; last = now;
+  if(S.playing && S.model){
+    S.t += dt*S.speed; feedAcc += dt*S.speed; floorAcc += dt*S.speed;
+    moveTravellers();
+    if(feedAcc > 2.2){ feedAcc = 0; pushFeed(); }
+    if(floorAcc > 3){ floorAcc = 0; drawBubble(); }
+  }
+  requestAnimationFrame(tick);
+}
+function start(d, demo){
+  S.data = d; S.demo = demo; S.model = build(d);
+  $("gate").style.display = "none"; $("app").style.display = "block";
+  $("demoTag").innerHTML = demo ? '<span class="demo-tag">DEMO — sample data</span>' : "";
+  $("sub").textContent = demo ? "Sample travellers and partners, not real clients" : (window.HK_SAVED ? "Offline copy" : "Egypt operations · live from the Hub");
+  redraw(); pushFeed(); init3d();
+  if(!S.loop){ S.loop = 1; requestAnimationFrame(tick); }
+  if(!demo && !S.embed && !S.poll) S.poll = setInterval(function(){ loadAll(S.pw).then(function(nd){ S.data = nd; S.model = build(nd); redraw(); }, function(){}); }, 5*60*1000);
+}
+
+/* ---------- demo data (made up, clearly labelled) ---------- */
+function demoData(){
+  var d = Date.now(), day = 864e5, iso = function(n){ return new Date(d+n*day).toISOString().slice(0,10); };
+  var C = function(name, country, need, status, cities, from, to, chat){ return {id:"demo-"+name, name:name, country:country, enquiry_type:need, status:status, date:iso(-6), summary:need+" — "+cities,
+    answers:[{question:"Country",answer:country},{question:"What do they need",answer:need},{question:"Details",answer:"Wants "+need+": "+cities},{question:"Travel dates",answer:from!=null?iso(from)+" to "+iso(to):""}], thread:chat}; };
+  var Z = function(t){ return {from:"Zara (website assistant)", date:iso(-2), subject:"Website chat", text:t}; }, V = function(n,t){ return {from:n+" (website chat)", date:iso(-2), subject:"Website chat", text:t}; };
+  var R = function(t){ return {from:"Rafiq (WhatsApp agent)", date:iso(-1), subject:"WhatsApp", text:t}; }, T = function(t){ return {from:"Hayakkom <support@hayakkom.com>", date:iso(-1), subject:"Your plan", text:t}; };
+  return {
+    customers:[
+      C("Traveller A","Saudi Arabia","Dental implants","New Enquiry","Cairo",null,null,[V("Traveller A","Hello, I need two implants. How long does it take?"),Z("Welcome! Implants usually need two visits. What dates suit you?")]),
+      C("Traveller B","Kuwait","Hair transplant","Contacted","Giza then Cairo",null,null,[V("Traveller B","Is the price per graft?"),R("I'll send you an indicative range in SAR, excluding flights.")]),
+      C("Traveller C","UAE","Full check-up and Nile trip","Quote sent","Cairo, Luxor and Aswan",12,20,[T("Here is your written, indicative estimate, excluding flights.")]),
+      C("Traveller D","Qatar","Family holiday","Booked","Hurghada and El Gouna",3,10,[V("Traveller D","We booked, thank you!"),R("Wonderful. I'll share your arrival details tomorrow.")]),
+      C("Traveller E","Saudi Arabia","Dental veneers and Red Sea","In Egypt","Cairo then Sharm El Sheikh",-3,5,[R("Your driver will be at the hotel at 9:00."),V("Traveller E","Perfect, see you then.")]),
+      C("Traveller F","Oman","Eye surgery (LASIK)","In Egypt","Alexandria and North Coast",-5,2,[T("How was your first appointment?")]),
+      C("Traveller G","Bahrain","Physiotherapy","Completed","Cairo",-20,-12,[V("Traveller G","Back home. Thank you for organising everything.")]),
+      C("Traveller H","UK","Nile cruise","Contacted","Luxor and Aswan",null,null,[V("Traveller H","Which months are best for Aswan?"),Z("October to April is cooler. Shall I pass you to Rafiq for a plan?")])
+    ],
+    partners:[
+      {id:"dp1",name:"Demo Dental Clinic",category:"Dental clinic",status:"Live Partner",summary:"Dental clinic in New Cairo",thread:[{from:"Demo Dental Clinic <info@example.com>",date:iso(-1),subject:"Price list",text:"Please find our signed price list attached."}]},
+      {id:"dp2",name:"Demo Eye Centre",category:"Medical",status:"In Discussion",summary:"Eye centre in Alexandria"},
+      {id:"dp3",name:"Demo Red Sea Hotel",category:"Hotel / Resort",status:"Live Partner",summary:"Resort in Hurghada"},
+      {id:"dp4",name:"Demo Nile Tours",category:"Tourism Company",status:"New Inquiry",summary:"Licensed tourism company in Luxor",thread:[{from:"Jisr (WhatsApp agent)",date:iso(0),subject:"WhatsApp",text:"Thanks for your interest. Please complete our partner form."}]},
+      {id:"dp5",name:"Demo Sinai Transfers",category:"Transport",status:"Live Partner",summary:"Transfers in Sharm El Sheikh"},
+      {id:"dp6",name:"Demo Hair Clinic",category:"Medical",status:"New Inquiry",summary:"Hair clinic in Giza"},
+      {id:"dp7",name:"Demo Clinic Marketing Lead",category:"Marketing lead",status:"New Inquiry",summary:"Clinic in Cairo asking about marketing"},
+      {id:"dp8",name:"Demo Physio Centre",category:"Medical",status:"Live Partner",summary:"Physiotherapy centre, city not given"}
+    ],
+    helpers:[{id:"h1",name:"Applicant A",profession:"Interpreter / Translator",status:"New Applicant",thread:[{from:"Applicant A",date:iso(-1),subject:"Application",text:"I speak Arabic and English and would love to help families."}]}],
+    drafts:[{id:"d1",label:"Reply to Traveller B",status:"pending",body:"Draft reply"},{id:"d2",label:"Written prices needed",status:"pending",body:"Draft"}]
+  };
+}
+
+/* ---------- start ---------- */
+if(S.embed && S.embed.demo){ start(demoData(), true); }
+else { var pw = sessPw(); if(pw) openWith(pw); else $("gate").style.display = "block"; }
+})();
+</script>
+</body>
+</html>
