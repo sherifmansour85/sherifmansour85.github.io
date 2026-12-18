@@ -140,7 +140,10 @@ function person(o){
 function animPerson(p, mode, t, dt){
   var u = p.userData, k = Math.min(1, dt*7), ph = u.ph, L = {aLx:.05, aLz:.07, aRx:.05, aRz:-.07, lL:0, lR:0, hx:0, hy:0, hz:0, by:0, tz:0};
   var wander = .28*Math.sin(t*.31+ph) + .12*Math.sin(t*.83+ph*2);
-  if(mode === "walk"){
+  if(mode !== "walk" && u.waveUntil && u.waveUntil > performance.now()) mode = "wave";
+  if(mode === "wave"){
+    L.aRz = -2.45 + Math.sin(t*9)*.28; L.aRx = -.15; L.aLx = .05; L.hy = .1*Math.sin(t*1.3); L.hx = -.06;
+  } else if(mode === "walk"){
     u.wt += dt*7.5; var s = Math.sin(u.wt);
     L.lL = s*.5; L.lR = -s*.5; L.aLx = -s*.4; L.aRx = s*.4; L.by = Math.abs(Math.cos(u.wt))*.035; L.hy = wander*.3;
   } else if(mode === "work"){
@@ -214,8 +217,8 @@ function buildWorld(){
   [[72,-8],[72,-26],[72,-40]].forEach(function(p, k){ var pl = plane3d(0xf4f6f8, 3.4, k===0); pl.position.set(p[0], 2.1, p[1]); pl.rotation.y = Math.PI; scene.add(pl); });
   jet = plane3d(0xffffff, 3.4, true); jet.position.set(92, 2.1, 50); scene.add(jet);
   /* parking lot */
-  var asphalt = new T.Mesh(new T.PlaneGeometry(20, 16), mat(0x3b3f44, {r:1})); asphalt.rotation.x = -Math.PI/2; asphalt.position.set(42, -0.03, 4); asphalt.receiveShadow = true; scene.add(asphalt);
-  [0xd94f4f, 0xf2f2f2, 0x3d6fd9, 0x2bb3a8].forEach(function(cc, k){ var cx = 36 + k*4.4; rbox(2.2, .9, 4.2, .35, mat(cc, {r:.3, m:.45}), cx, .6, 4); rbox(1.9, .75, 2.2, .3, mat(0x1b2a33, {r:.15, m:.4}), cx, 1.35, 3.7); [-1.3,1.3].forEach(function(dz){ [-1,1].forEach(function(dx){ var wh = cyl(.38, .38, .3, mat(0x111111, {r:.6}), cx+dx*1.05, .38, 4+dz, null, 14); wh.rotation.z = Math.PI/2; }); }); });
+  var asphalt = new T.Mesh(new T.PlaneGeometry(20, 12), mat(0x3b3f44, {r:1})); asphalt.rotation.x = -Math.PI/2; asphalt.position.set(44, -0.03, -8); asphalt.receiveShadow = true; scene.add(asphalt);
+  [0xd94f4f, 0xf2f2f2, 0x3d6fd9, 0x2bb3a8].forEach(function(cc, k){ car(cc, 38 + k*4.4, -8, 0); });
   /* palm trees around the hall */
   [[-36,16],[-36,-8],[-36,-28],[36,-26],[36,14],[-20,18],[8,18],[30,18],[-10,-28],[16,-28]].forEach(function(p, k){ palm(p[0], p[1], 6 + (k%3)); });
 
@@ -299,6 +302,176 @@ function buildWorld(){
   /* Jisr's partner board */
   rbox(.3, 3.4, 6, .12, mat(0x2f3a40, {r:.5}), ST.jisr.x-4.2, 2.4, ST.jisr.z+1);
   if(people.master) people.master.userData.yaw = 0;
+  buildBrand(); buildLife(); buildGuide();
+}
+function car(col, x, z, ry, parent){
+  var g = new T.Group();
+  rbox(2.2, .9, 4.2, .35, mat(col, {r:.3, m:.45}), 0, .6, 0, g); rbox(1.9, .75, 2.2, .3, mat(0x1b2a33, {r:.15, m:.4}), 0, 1.35, -.3, g);
+  [-1.3,1.3].forEach(function(dz){ [-1,1].forEach(function(dx){ var wh = cyl(.38, .38, .3, mat(0x111111, {r:.6}), dx*1.05, .38, dz, g, 14); wh.rotation.z = Math.PI/2; }); });
+  [-.65,.65].forEach(function(dx){ rbox(.4, .16, .05, .03, mat(0xfff6d8, {e:0xfff2c0, ei:.6}), dx, .7, 2.1, g, false); });
+  g.position.set(x, 0, z); g.rotation.y = ry || 0; (parent||scene).add(g); return g;
+}
+
+/* ---------------- the Hayakkom logo: big on top of the hall, and over the entrance arch ---------------- */
+var LOGO = { tex:null, wait:[] }, signMats = [];
+function withLogo(cb){
+  if(LOGO.tex) return cb(LOGO.tex);
+  LOGO.wait.push(cb); if(LOGO.wait.length > 1) return;
+  function done(t){ t.anisotropy = 8; LOGO.tex = t; LOGO.wait.forEach(function(f){ f(t); }); LOGO.wait = []; }
+  function fallback(){ /* the wordmark drawn by hand when the picture can't load (e.g. an offline copy without it) */
+    done(canvasTex(1200, 286, function(g){ g.font = "600 210px Georgia,'Times New Roman',serif"; g.textBaseline = "middle"; g.fillStyle = "#b8912f"; g.fillText("Hayak", 30, 150); var w = g.measureText("Hayak").width; g.fillStyle = "#1a1a1a"; g.fillText("kom", 30 + w, 150); }));
+  }
+  try{ new T.TextureLoader().load(W.logoSrc || window.HK_LOGO || "/assets/logo.png", done, undefined, fallback); }catch(e){ fallback(); }
+}
+function logoSign(w, parent){
+  var g = new T.Group(), h = w*143/600, sm = own(0xf7f1e3, {r:.45, e:0xfff6e0, ei:0}); signMats.push(sm);
+  rbox(w+1.4, h+1, .4, .32, sm, 0, 0, 0, g);
+  rbox(w+1.7, h+1.3, .3, .36, mat(0xc9a245, {r:.35, m:.6}), 0, 0, -.12, g);
+  var m = new T.MeshBasicMaterial({transparent:true, depthWrite:false, color:0xffffff, opacity:0});
+  var pl = new T.Mesh(new T.PlaneGeometry(w, h), m); pl.position.z = .22; g.add(pl);
+  withLogo(function(t){ m.map = t; m.opacity = 1; m.needsUpdate = true; });
+  (parent||scene).add(g); return g;
+}
+function buildBrand(){
+  var frameM = mat(0x3c464d, {r:.45, m:.4});
+  /* on top of the back wall, seen from everywhere in the hall */
+  var top = logoSign(18); top.position.set(0, 8.85 + 18*143/600/2 + .9, -23);
+  [-7, 7].forEach(function(x){ cyl(.12, .12, 1.4, frameM, x, 9.4, -23.1, null, 10); });
+  /* the entrance: a red carpet and an arch with the logo outside the door */
+  var carpet = new T.Mesh(new T.PlaneGeometry(14, 3.2), mat(0x8e2b2b, {r:.9})); carpet.rotation.x = -Math.PI/2; carpet.position.set(39.5, .015, 6.2); carpet.receiveShadow = true; scene.add(carpet);
+  [4.1, 8.3].forEach(function(z){ rbox(1, 6.2, 1, .42, mat(0xe9e2d2, {r:.5}), 36.5, 3.1, z); cyl(.62, .62, .25, mat(0xc9a245, {r:.35, m:.6}), 36.5, 6.3, z, null, 20); });
+  rbox(1.2, .7, 6.2, .3, mat(0xe9e2d2, {r:.5}), 36.5, 6.75, 6.2);
+  var arch = logoSign(6.2); arch.position.set(36.9, 8.2, 6.2); arch.rotation.y = Math.PI/2;
+  [[34.2, 3], [34.2, 9.4]].forEach(function(p){ cyl(.55, .4, .9, mat(0xc9a245, {r:.4, m:.5}), p[0], .45, p[1], null, 16); var pl = new T.Group(); pl.position.set(p[0], .9, p[1]); scene.add(pl); for(var k=0;k<6;k++){ var l = new T.Mesh(new T.ConeGeometry(.18, 1.4, 4, 1), mat(0x3f8f45, {r:.7, ds:true})); l.position.y = .6; l.rotation.z = (k%2 ? 1 : -1)*.45; l.rotation.y = k*1.05; pl.add(l); } });
+  var wel = panelText("WELCOME · أهلاً وسهلاً", 6, .8, "#1b1408", "#e2b75a"); wel.position.set(36.95, 5.6, 6.2); wel.rotation.y = Math.PI/2; scene.add(wel);
+}
+
+/* ---------------- life around the factory: guard, cat, dog, pigeons, birds, camels, balloons, boats, cars, the moon ---------------- */
+var LIFE = {birds:[], pigeons:[], camels:[], balloons:[], clouds:[], walkers:[], cars:[], dog:null, cat:null, guard:null, plane:null, moon:null, rod:null};
+function birdMesh(col, s){
+  var g = new T.Group(), m = mat(col, {r:.6}), b = new T.Mesh(new T.CapsuleGeometry(.1, .32, 4, 8), m);
+  b.rotation.z = Math.PI/2; g.add(b);
+  var hd = new T.Mesh(new T.SphereGeometry(.09, 10, 8), m); hd.position.set(.25, .05, 0); g.add(hd);
+  var bk = new T.Mesh(new T.ConeGeometry(.03, .1, 6), mat(0xe2a33a)); bk.rotation.z = -Math.PI/2; bk.position.set(.36, .04, 0); g.add(bk);
+  function wing(side){ var p = new T.Group(); g.add(p); var w = new T.Mesh(rgeo(.3, .02, .5, .008), m); w.position.set(-.02, 0, side*.27); p.add(w); return p; }
+  g.userData = {wl:wing(1), wr:wing(-1), ph:Math.random()*6};
+  g.scale.setScalar(s||1); return g;
+}
+function flap(b, t, speed){ var a = Math.sin(t*(speed||14) + b.userData.ph)*.7; b.userData.wl.rotation.x = a; b.userData.wr.rotation.x = -a; }
+function quad(o){ /* a small four-legged animal (cat, dog, camel) */
+  var g = new T.Group(), m = mat(o.col, {r:.8}), dk = mat(o.dark || o.col, {r:.8}), L = o.leg, legs = [];
+  var body = new T.Mesh(new T.CapsuleGeometry(o.bw, o.bl, 6, 12), m); body.rotation.z = Math.PI/2; body.position.y = L + o.bw*.7; body.castShadow = true; g.add(body);
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(s){ var p = new T.Group(); p.position.set(s[0]*o.bl*.45, L + o.bw*.4, s[1]*o.bw*.55); g.add(p); var l = new T.Mesh(new T.CapsuleGeometry(o.lw, L*.8, 4, 8), dk); l.position.y = -L*.5; l.castShadow = true; p.add(l); legs.push(p); });
+  var neck = new T.Group(); neck.position.set(o.bl*.55, L + o.bw*1.1, 0); g.add(neck);
+  if(o.neck){ var n = new T.Mesh(new T.CapsuleGeometry(o.bw*.35, o.neck, 4, 8), m); n.position.set(o.neck*.25, o.neck*.4, 0); n.rotation.z = -.55; n.castShadow = true; neck.add(n); }
+  var head = new T.Group(); head.position.set(o.neck ? o.neck*.5 : o.bw*.4, o.neck ? o.neck*.85 : o.bw*.35, 0); neck.add(head);
+  var hd = new T.Mesh(new T.SphereGeometry(o.hs, 14, 12), m); hd.scale.set(o.snout ? 1.35 : 1, 1, 1); head.add(hd);
+  if(o.snout){ var sn = new T.Mesh(new T.CapsuleGeometry(o.hs*.45, o.snout, 4, 8), m); sn.rotation.z = Math.PI/2; sn.position.set(o.hs*1.1, -o.hs*.25, 0); head.add(sn); var no = new T.Mesh(new T.SphereGeometry(o.hs*.2, 8, 6), mat(0x1a1410)); no.position.set(o.hs*1.1 + o.snout*.6, -o.hs*.15, 0); head.add(no); }
+  if(o.ears) [-1,1].forEach(function(s){ var e = new T.Mesh(new T.ConeGeometry(o.hs*.38, o.ears, 4), dk); e.position.set(0, o.hs*.85, s*o.hs*.5); e.rotation.x = s*-.25; head.add(e); });
+  [-1,1].forEach(function(s){ var e = new T.Mesh(new T.SphereGeometry(o.hs*.14, 8, 6), mat(o.eye || 0x1a1410)); e.position.set(o.hs*.8, o.hs*.25, s*o.hs*.38); head.add(e); });
+  if(o.hump){ var h = new T.Mesh(new T.SphereGeometry(o.hump, 14, 10), m); h.scale.set(1.2, .85, .9); h.position.set(-o.bl*.05, L + o.bw*1.35, 0); h.castShadow = true; g.add(h); }
+  var tail = new T.Group(); tail.position.set(-o.bl*.62, L + o.bw*1.0, 0); g.add(tail);
+  var tl = new T.Mesh(new T.CapsuleGeometry(o.tw || .03, o.tl, 4, 8), dk); tl.position.set(-o.tl*.35, o.tl*.3, 0); tl.rotation.z = .8; tail.add(tl);
+  g.userData = {legs:legs, head:head, neck:neck, tail:tail, wt:0, ph:Math.random()*6};
+  return g;
+}
+function walkQuad(a, dt, moving, speed){
+  var u = a.userData; u.wt += moving ? dt*(speed||8) : 0; var s = Math.sin(u.wt)*(moving ? .55 : 0);
+  u.legs[0].rotation.z = s; u.legs[3].rotation.z = s; u.legs[1].rotation.z = -s; u.legs[2].rotation.z = -s;
+}
+function balloon(col1, col2){
+  var g = new T.Group(), tex = canvasTex(256, 64, function(c, w, h){ for(var i=0;i<8;i++){ c.fillStyle = i%2 ? col1 : col2; c.fillRect(i*w/8, 0, w/8, h); } });
+  var env = new T.Mesh(new T.SphereGeometry(4, 24, 18), new T.MeshStandardMaterial({map:tex, roughness:.7})); env.scale.set(1, 1.2, 1); env.position.y = 7; env.castShadow = true; g.add(env);
+  var nk = new T.Mesh(new T.CylinderGeometry(1.4, .7, 1.6, 16, 1, true), new T.MeshStandardMaterial({map:tex, roughness:.7, side:T.DoubleSide})); nk.position.y = 2.7; g.add(nk);
+  rbox(1.2, .9, 1.2, .15, mat(0x8a6a44, {r:.9}), 0, .45, 0, g);
+  [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].forEach(function(p){ var r = cyl(.02, .02, 1.6, mat(0x333333), p[0]*1.1, 1.6, p[1]*1.1, g, 4); r.rotation.z = p[0]*.25; });
+  var fl = new T.PointLight(0xffa040, 0, 12, 2); fl.position.y = 2.2; g.add(fl); g.userData.flame = fl;
+  return g;
+}
+function cloud(){
+  var g = new T.Group(), m = mat(0xffffff, {r:1});
+  for(var i=0;i<6;i++){ var s = new T.Mesh(new T.SphereGeometry(5 + Math.random()*4, 12, 10), m); s.position.set(i*5 - 12, Math.random()*3, (Math.random()-.5)*6); s.scale.y = .6; g.add(s); }
+  return g;
+}
+function buildLife(){
+  var r = rnd(77), i;
+  /* the security guard at the entrance, with a cap */
+  var gd = person({suit:0x22262b, shirt:0xdfe6ee, tie:0x111111, hair:0x1d1612, hairStyle:"short", skin:0xb98058, accent:0xc9a245});
+  var capM = mat(0x1b2027, {r:.5}); var cp = new T.Mesh(new T.CylinderGeometry(.19, .19, .1, 18), capM); cp.position.y = .3; gd.userData.head.add(cp); var vz = new T.Mesh(rgeo(.24, .03, .14, .012), capM); vz.position.set(0, .26, .18); gd.userData.head.add(vz);
+  gd.position.set(35.6, 0, 9.9); gd.rotation.y = Math.PI/2; gd.userData.yaw = Math.PI/2; scene.add(gd); LIFE.guard = gd;
+  /* an Egyptian cat sitting by the arch */
+  var cat = quad({col:0xc9a46a, dark:0x8a6a44, leg:.22, bw:.13, bl:.32, lw:.035, hs:.12, ears:.12, tl:.38, tw:.025, eye:0x5f8f2a});
+  cat.position.set(35.2, 0, 3.1); cat.rotation.y = -.6; cat.scale.setScalar(1.25); scene.add(cat); LIFE.cat = cat;
+  cat.userData.legs[2].rotation.z = .9; cat.userData.legs[3].rotation.z = .9; cat.userData.legs[2].position.y -= .1; cat.userData.legs[3].position.y -= .1;
+  /* the guard's dog walks its rounds outside */
+  var dog = quad({col:0x8a6a44, dark:0x5a4030, leg:.32, bw:.17, bl:.5, lw:.05, hs:.15, snout:.14, ears:.1, tl:.32, tw:.035});
+  dog.userData.path = [new T.Vector3(48,0,14), new T.Vector3(48,0,-1), new T.Vector3(35,0,-1.5), new T.Vector3(35,0,-20), new T.Vector3(48,0,-20), new T.Vector3(50,0,-1), new T.Vector3(50,0,14)];
+  dog.userData.k = 0; dog.position.copy(dog.userData.path[0]); scene.add(dog); LIFE.dog = dog;
+  /* pigeons on the square in front of the entrance: they fly off when you come close */
+  for(i=0;i<9;i++){ var p = birdMesh([0x8e949c, 0x9aa1a8, 0x6f757c][i%3], .8); p.userData.home = new T.Vector3(40 + r()*7, .12, 8.4 + r()*3 + (r()<.5 ? -5.6 : 0)); p.position.copy(p.userData.home); p.rotation.y = r()*6.28; p.userData.fly = -1; scene.add(p); LIFE.pigeons.push(p); }
+  /* a flock of birds circling over the Nile */
+  for(i=0;i<16;i++){ var b = birdMesh(0x2a2a2a, 1.6); b.userData.c = new T.Vector3(-20 + r()*30, 16 + r()*10, -66 + r()*8); b.userData.rad = 12 + r()*16; b.userData.sp = (.18 + r()*.2)*(i%4 ? 1 : -1); b.userData.a = r()*6.28; b.userData.flee = 0; scene.add(b); LIFE.birds.push(b); }
+  /* camels with riders by the pyramids */
+  for(i=0;i<3;i++){
+    var cm = quad({col:0xc8a06a, dark:0xa98250, leg:1.5, bw:.55, bl:1.5, lw:.12, hs:.32, snout:.35, neck:1.2, hump:.6, tl:.6, tw:.05, ears:.12});
+    var rider = person({small:true, suit:[0xf4f1ea, 0x2b4a7a, 0x7a2b2b][i], hair:0x1d1612, hairStyle:"short", skin:0xa86f48}); rider.position.set(-.35, 2.15, 0); rider.rotation.y = Math.PI/2; rider.scale.setScalar(.95); cm.add(rider); rider.userData.legL.rotation.x = -1.4; rider.userData.legR.rotation.x = -1.4;
+    var tb = new T.Mesh(new T.CylinderGeometry(.19, .2, .12, 14), mat(0xffffff, {r:.6})); tb.position.y = .3; rider.userData.head.add(tb);
+    cm.userData.x0 = -112 + i*9; cm.userData.x1 = -30 - i*6; cm.userData.z = -100 - i*3.2; cm.userData.dir = i%2 ? -1 : 1; cm.position.set(-80 + i*12, 0, cm.userData.z); scene.add(cm); LIFE.camels.push(cm);
+  }
+  /* hot-air balloons over the desert */
+  [["#e2b75a","#8e2b2b",-70,48,-150],["#2bb3a8","#ffffff",-20,40,-175],["#ef9a4b","#1f2d4a",-120,55,-120]].forEach(function(b){ var bl = balloon(b[0], b[1]); bl.position.set(b[2], b[3], b[4]); bl.userData.y = b[3]; scene.add(bl); LIFE.balloons.push(bl); });
+  /* clouds */
+  for(i=0;i<8;i++){ var cl = cloud(); cl.position.set(-300 + i*80 + r()*30, 80 + r()*35, -150 - r()*250); scene.add(cl); LIFE.clouds.push(cl); }
+  /* the moon, and a plane high in the sky with a blinking light */
+  LIFE.moon = new T.Mesh(new T.SphereGeometry(14, 24, 18), new T.MeshBasicMaterial({color:0xf3efdc, transparent:true, opacity:0, fog:false})); LIFE.moon.position.set(-240, 300, -520); scene.add(LIFE.moon);
+  var sp = plane3d(0xffffff, 2.2, true); sp.userData.blink = new T.Mesh(new T.SphereGeometry(.4, 8, 6), new T.MeshBasicMaterial({color:0xff3b3b, fog:false})); sp.userData.blink.position.set(0, -.9, 0); sp.add(sp.userData.blink);
+  var trail = new T.Mesh(new T.CylinderGeometry(.35, .05, 60, 8), new T.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.35, fog:false})); trail.rotation.z = Math.PI/2; trail.position.x = -34; sp.add(trail);
+  scene.add(sp); LIFE.plane = sp;
+  /* a fisherman and people walking on the Nile bank */
+  var fm = person({small:true, suit:0x6f8f7a, pants:0x3c3c3c, hair:0x2b2b2b, hairStyle:"short", skin:0x8a5634}); fm.position.set(-6, .25, -56.6); fm.rotation.y = Math.PI; fm.scale.setScalar(1.6); scene.add(fm); LIFE.fisher = fm;
+  rbox(1.6, .5, .6, .2, mat(0x6b4a2a, {r:.9}), -6, .25, -56.3);
+  var rod = cyl(.025, .035, 5, mat(0x3a2a1a), 0, 0, 0, null, 6); rod.position.set(-6, 2.4, -58.6); rod.rotation.x = -.95; LIFE.rod = rod;
+  var line = cyl(.006, .006, 3.2, mat(0xdddddd), -6, 1.2, -60.7, null, 4);
+  for(i=0;i<3;i++){ var wk = person({small:true, female:i===1, dress:i===1 ? 0xec7fb0 : null, suit:[0x2b5f8a, 0xf4f1ea, 0x8a6a44][i], hair:HAIRS[i], hairStyle:i===1 ? "long" : "short", skin:SKINS[i]}); wk.scale.setScalar(1.7); wk.userData.x = -60 + i*45; wk.userData.dir = i%2 ? -1 : 1; wk.position.set(wk.userData.x, 0, -54.4 - i*.5); scene.add(wk); LIFE.walkers.push(wk); }
+  /* the road in front of the factory, with Cairo taxis (white with a black-and-white check) */
+  var road = new T.Mesh(new T.PlaneGeometry(500, 8), mat(0x34383d, {r:.95})); road.rotation.x = -Math.PI/2; road.position.set(0, -.02, 27); road.receiveShadow = true; scene.add(road);
+  var dash = canvasTex(256, 8, function(c, w, h){ c.fillStyle = "#34383d"; c.fillRect(0,0,w,h); c.fillStyle = "#e9e9e9"; for(var x=0;x<w;x+=32) c.fillRect(x, 3, 16, 2); }); dash.wrapS = T.RepeatWrapping; dash.repeat.set(40, 1);
+  var dl = new T.Mesh(new T.PlaneGeometry(500, .25), new T.MeshBasicMaterial({map:dash})); dl.rotation.x = -Math.PI/2; dl.position.set(0, -.01, 27); scene.add(dl);
+  [[0xffffff, 1, 28.8, 0], [0xf2f2f2, -1, 25.2, 90], [0xd94f4f, 1, 28.8, 170], [0xffffff, -1, 25.2, -140]].forEach(function(c, k){ var cr = car(c[0], c[3], c[2], c[1] > 0 ? Math.PI/2 : -Math.PI/2); if(k%2 === 0){ var chk = new T.Mesh(rgeo(2.22, .18, 4.22, .06), mat(0x111111, {r:.6})); chk.position.y = .62; cr.add(chk); } cr.userData.dir = c[1]; cr.userData.sp = 9 + k*2; LIFE.cars.push(cr); });
+}
+var SKINS = [0xc99470, 0xe6bf98, 0x8a5634], HAIRS = [0x1d1612, 0x3a2618, 0x2b2b2b];
+function lifeTick(t, dt, run){
+  var cp = camera.position, sp = run ? S.speed : 0;
+  /* guard looks at you when you come near, and salutes once */
+  var gd = LIFE.guard; if(gd){ var near = cp.distanceTo(gd.position) < 13; var gu = gd.userData; if(near && !gu.saluted){ gu.saluted = true; gu.waveUntil = performance.now() + 2200; } if(!near && cp.distanceTo(gd.position) > 25) gu.saluted = false;
+    animPerson(gd, gu.waveUntil > performance.now() ? "wave" : "idle", t, dt); gu.head.rotation.y = near ? Math.max(-1, Math.min(1, Math.atan2(cp.x - gd.position.x, cp.z - gd.position.z) - gd.rotation.y)) : gu.head.rotation.y; }
+  /* the cat swishes her tail and watches you */
+  if(LIFE.cat){ var cu = LIFE.cat.userData; cu.tail.rotation.y = Math.sin(t*1.6)*.6; cu.tail.rotation.z = Math.sin(t*.9)*.15; if(cp.distanceTo(LIFE.cat.position) < 10) cu.head.rotation.y = ease(cu.head.rotation.y, .7, dt*2); else cu.head.rotation.y = ease(cu.head.rotation.y, Math.sin(t*.4)*.4, dt*2); }
+  /* the dog trots its rounds, wagging */
+  var dg = LIFE.dog; if(dg){ var du = dg.userData, to = du.path[du.k], d = to.clone().sub(dg.position); d.y = 0; var dist = d.length();
+    if(dist < .2) du.k = (du.k + 1) % du.path.length; else { dg.position.add(d.normalize().multiplyScalar(Math.min(dist, 2.2*dt))); dg.rotation.y = angEase(dg.rotation.y, Math.atan2(-d.z, d.x), Math.min(1, dt*5)); }
+    walkQuad(dg, dt, true, 11); du.tail.rotation.y = Math.sin(t*9)*.5; }
+  /* pigeons peck, and take off when you (or the guide) come close */
+  LIFE.pigeons.forEach(function(p, i){ var u = p.userData;
+    if(u.fly < 0){ var g2 = GUIDE.p && GUIDE.p.position.distanceTo(p.position) < 1.8; if(cp.distanceTo(p.position) < 8 || g2){ u.fly = 0; u.away = new T.Vector3(Math.random()-.5, 0, Math.random()-.5).normalize(); }
+      else { u.head = (u.head||0) + dt; p.position.y = u.home.y; p.rotation.x = Math.sin(t*6 + i) > .6 ? -.35 : 0; u.wl.rotation.x = .1; u.wr.rotation.x = -.1; if(Math.random() < dt*.3) p.rotation.y += (Math.random()-.5); } }
+    else { u.fly += dt; var f = u.fly < 4 ? u.fly/4 : Math.max(0, (9 - u.fly)/5);
+      p.position.copy(u.home).add(u.away.clone().multiplyScalar(f*14)); p.position.y = u.home.y + Math.sin(f*Math.PI/2)*8; p.rotation.x = 0; p.rotation.y = Math.atan2(-u.away.z, u.away.x) + (u.fly > 4 ? Math.PI : 0); flap(p, t, 22);
+      if(u.fly > 9){ u.fly = -1; p.position.copy(u.home); } } });
+  /* the flock over the Nile scatters when you fly close */
+  LIFE.birds.forEach(function(b){ var u = b.userData; u.a += u.sp*dt*(1 + u.flee*1.5);
+    var near = cp.distanceTo(b.position) < 22; u.flee = ease(u.flee, near ? 1 : 0, dt*(near ? 3 : .3));
+    var rad = u.rad + u.flee*14, x = u.c.x + Math.cos(u.a)*rad, z = u.c.z + Math.sin(u.a)*rad, y = u.c.y + Math.sin(t*.7 + u.ph)*1.5 + u.flee*10;
+    b.position.set(x, y, z); b.rotation.y = -u.a - (u.sp > 0 ? Math.PI/2 : -Math.PI/2); flap(b, t, 9 + u.flee*10); });
+  /* camels walk up and down by the pyramids */
+  LIFE.camels.forEach(function(c){ var u = c.userData; c.position.x += u.dir*sp*1.1*dt; if(c.position.x > u.x1) u.dir = -1; if(c.position.x < u.x0) u.dir = 1; c.rotation.y = angEase(c.rotation.y, u.dir > 0 ? 0 : Math.PI, Math.min(1, dt*1.5)); walkQuad(c, dt*sp, sp > 0, 4); u.neck.rotation.z = Math.sin(t*2)*.06; });
+  LIFE.balloons.forEach(function(b, i){ b.position.y = b.userData.y + Math.sin(t*.3 + i*2)*2.5; b.position.x += sp*.6*dt; if(b.position.x > 60) b.position.x = -160; b.userData.flame.intensity = (Math.sin(t*3 + i) > .7 ? 2 : 0)*(todCur ? .3 + todCur.lamp : 1); });
+  LIFE.clouds.forEach(function(c){ c.position.x += sp*1.5*dt; if(c.position.x > 400) c.position.x = -400; });
+  LIFE.walkers.forEach(function(w){ var u = w.userData; w.position.x += u.dir*sp*1.1*dt; if(w.position.x > 70) u.dir = -1; if(w.position.x < -90) u.dir = 1; w.rotation.y = angEase(w.rotation.y, u.dir > 0 ? Math.PI/2 : -Math.PI/2, Math.min(1, dt*3)); animPerson(w, sp > 0 ? "walk" : "idle", t, dt*Math.max(.2, sp)); });
+  if(LIFE.fisher){ animPerson(LIFE.fisher, "sit", t, dt); LIFE.rod.rotation.x = -.95 + Math.sin(t*.8)*.05; }
+  LIFE.cars.forEach(function(c){ c.position.x += c.userData.dir*c.userData.sp*sp*dt; if(c.position.x > 250) c.position.x = -250; if(c.position.x < -250) c.position.x = 250; });
+  var pl = LIFE.plane; if(pl){ var k2 = ((t*.012) % 1); pl.position.set(-450 + k2*900, 140, -260); pl.rotation.set(0, 0, 0); pl.userData.blink.visible = Math.sin(t*6) > .6; }
+  if(LIFE.moon && todCur) LIFE.moon.material.opacity = Math.min(1, todCur.stars*1.1);
 }
 
 function yacht(col, big){
@@ -537,6 +710,11 @@ function tags(now){
     else if(b && b.until > now) put("b_"+a.id, top.clone().add(new T.Vector3(0, 1.0, 0)), F.esc(b.text.length > 150 ? b.text.slice(0, 150)+"…" : b.text), "bub", function(){ F.showAgent(a.id); });
     if(W.labels) put("a_"+a.id, top.clone().add(new T.Vector3(0, .25, 0)), '<b style="color:'+a.color+'">'+a.name+'</b> <span>'+(p.userData.n||0)+' open · 💬</span><i><u style="width:'+Math.max(4, ctx*100).toFixed(0)+'%;background:'+cc+'"></u></i>', S.filter && S.filter !== a.id ? "dim" : "", function(){ F.showAgent(a.id); });
   });
+  if(GUIDE.p){
+    var gt = GUIDE.p.position.clone().add(new T.Vector3(0, 2.3, 0)), gs = GUIDE.stop >= 0 && GUIDE.arrived ? TOUR[GUIDE.stop].say[GUIDE.line] : "";
+    if(gs) put("g_say", gt.clone().add(new T.Vector3(0, .95, 0)), F.esc(gs), "bub guide", function(){ nextLine(); });
+    put("g_name", gt.clone().add(new T.Vector3(0, .2, 0)), GUIDE.stop >= 0 ? '<b style="color:#e2b75a">Noor</b> <span>your guide</span>' : '<b style="color:#e2b75a">Noor</b> <span>· 👋 click me for a tour</span>', "", function(){ if(GUIDE.stop >= 0) nextLine(); else W.tour(); });
+  }
   if(S.sel != null){
     var o = clientObjs.filter(function(c){ return c.i === S.sel; })[0];
     if(o && o.pos) put("sel", o.pos.clone().add(new T.Vector3(0, o.h+.2, 0)), '<b>'+F.esc(F.who(o.t.name))+'</b> <span>'+F.esc(F.STAGES[o.t.stage])+'</span>', "selt");
@@ -572,7 +750,7 @@ var VIEWS = {
   airport: {tx:80, ty:4, tz:-20, r:90, th:1.15, ph:1.12},
   outside: {tx:0, ty:10, tz:-70, r:150, th:.25, ph:1.2}
 };
-function goView(k){ orbit.follow = false; if(W.cine) W.setCine(false); orbit.goal = Object.assign({}, VIEWS[k]); }
+function goView(k){ if(k === "follow"){ if(S.sel != null) W.focus("trav", S.sel); return; } if(k === "roam"){ setRoam(!W.roam); return; } if(!VIEWS[k]) return; orbit.follow = false; if(W.cine) W.setCine(false); orbit.goal = Object.assign({}, VIEWS[k]); }
 W.goView = goView;
 W.focus = function(kind, i){
   var pos = kind === "trav" ? (clientObjs.filter(function(c){ return c.i === i; })[0]||{}).pos : kind === "partner" ? (partnerObjs.filter(function(c){ return c.i === i; })[0]||{}).pos : kind === "agent" && people[i] ? people[i].position : null;
@@ -583,7 +761,7 @@ W.focus = function(kind, i){
 function controls(){
   var el = renderer.domElement, pts = {}, start = null, moved = 0;
   el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
-  el.addEventListener("pointerdown", function(e){ el.setPointerCapture(e.pointerId); pts[e.pointerId] = {x:e.clientX, y:e.clientY}; start = {pan:e.button===2 || e.shiftKey}; moved = 0; orbit.goal = null; orbit.follow = false; if(W.cine) W.setCine(false); });
+  el.addEventListener("pointerdown", function(e){ el.setPointerCapture(e.pointerId); pts[e.pointerId] = {x:e.clientX, y:e.clientY}; start = {pan:e.button===2 || e.shiftKey}; moved = 0; orbit.goal = null; orbit.follow = false; GUIDE.userT = performance.now(); if(W.cine) W.setCine(false); });
   el.addEventListener("pointermove", function(e){
     var p = pts[e.pointerId]; if(!p) return;
     var dx = e.clientX - p.x, dy = e.clientY - p.y, ids = Object.keys(pts);
@@ -611,6 +789,7 @@ function pick(e){
   if(pk.kind === "agent") F.showAgent(pk.id);
   else if(pk.kind === "partner") F.showPartner(S.model.partners[pk.i]);
   else if(pk.kind === "trav") F.select(pk.i, true);
+  else if(pk.kind === "guide"){ if(GUIDE.stop >= 0) nextLine(); else W.tour(); }
 }
 
 /* ---------------- time of day ---------------- */
@@ -635,34 +814,136 @@ function applyTod(p){
   sun.color.set(p.sun); sun.intensity = p.si; sun.position.set(p.sp[0], p.sp[1], p.sp[2]); hemi.intensity = p.hemi; amb.intensity = .03 + p.hemi*.12;
   lamps.forEach(function(l){ l.l.intensity = p.lamp*1.1; l.m.emissiveIntensity = p.lamp > .05 ? 1.3 : 0; });
   cityMats.forEach(function(m){ m.emissiveIntensity = p.city; });
+  signMats.forEach(function(m){ m.emissiveIntensity = p.lamp*.55; });
 }
 
-/* ---------------- show me around ---------------- */
+/* ---------------- Noor, the guide: a walking tour, one sentence at a time, then free roam ---------------- */
 var TOUR = [
-  {v:"overview", t:"Welcome to the Hayakkom Factory", x:"This is Hayakkom at work, live from the Hub. Each person at a station is one of your AI agents; each small figure is a real client. Outside: the pyramids, the Sphinx, the Nile and the airport."},
-  {v:"line", t:"The line", x:"New clients arrive at Zara (enquiries), move to Rafiq (planning) and Amin (quote and payment). Each agent's screen shows the case they are on, and the bar shows how full their memory is."},
-  {v:"gate", t:"Boarding gate", x:"Clients with a confirmed trip wait here. On their travel date they fly to the Egypt table."},
-  {v:"table", t:"The Egypt table", x:"Clients in Egypt walk their route: solid line = done, dotted = still to go. Small buildings are partners: green = on board, brown = not yet. Come close to read their names; click one to see what is waiting for your approval."},
-  {v:"jisr", t:"Jisr — partners", x:"Jisr looks after clinics, hotels and tourism companies. Partners without a city yet are pinned on his board."},
-  {v:"rawaj", t:"Rawaj — marketing", x:"Rawaj's studio. He sells Hayakkom's marketing services to clinics, hospitals and tourism companies."},
-  {v:"master", t:"Master — duty manager", x:"Master walks the floor and checks every station. When you ask an agent something, he walks over and stays while they answer."},
-  {v:"overview", t:"Labels that need you", x:"Red = a client or partner is waiting for our reply, or an email bounced. Amber = a draft is waiting for your approval, or an agent is overloaded. Blue = a flight is coming up. Click a label to open it, or press ⚠ Next to go through them one by one."},
-  {v:"giza", t:"Outside", x:"Try Morning, Midday, Sunset and Night: at night the lamps come on and the factory keeps working. 🎥 Cinema turns slowly around the hall, nice on a big screen."},
-  {v:"line", t:"Talk to your team", x:"Click any agent to chat with them; it is the same conversation as the Hub's Agents tab. Click a client to read the whole conversation. Nothing is sent to anyone until you approve it in the Hub."}
+  {id:"door", t:"Welcome", at:[40.5, 6.2], cam:{tx:37, ty:2.6, tz:6.2, r:15, th:1.38, ph:1.22},
+   say:["Welcome to Hayakkom! I'm Noor, and I'll show you around.", "Everything inside is live from your Hub: real clients, real partners, real work.", "Follow me — the factory runs day and night."]},
+  {id:"zara", t:"Zara — new enquiries", at:[-21.6, 5.4], agent:"zara", hello:"Hello! I answer every new enquiry, day and night.", cam:{tx:-23, ty:1.7, tz:3.2, r:9.5, th:.32, ph:1.2},
+   say:["This is Zara. Every new client starts with her: website chat, WhatsApp and email.", "Her screen shows the case she's on, and the bar shows how full her memory is."]},
+  {id:"rafiq", t:"Rafiq — planning", at:[-12.6, 5.4], agent:"rafiq", hello:"Hi! I turn wishes into a day-by-day plan.", cam:{tx:-14, ty:1.7, tz:3.2, r:9.5, th:.32, ph:1.2},
+   say:["Rafiq plans each trip from end to end: clinics, hotels, transfers and tours.", "Clients ride the line from one desk to the next as their trip takes shape."]},
+  {id:"amin", t:"Amin — quotes and payments", at:[-3.6, 5.4], agent:"amin", hello:"Good day. Every number checked twice.", cam:{tx:-5, ty:1.7, tz:3.2, r:9.5, th:.32, ph:1.2},
+   say:["Amin handles quotes and payments — our finance man, glasses and all.", "Prices are indicative, in SAR, and never include flights."]},
+  {id:"gate", t:"The boarding gate", at:[16.8, 6.6], cam:{tx:12.5, ty:1.2, tz:5, r:12, th:.42, ph:1.12},
+   say:["This is the boarding gate. Clients with a confirmed trip wait here.", "On their travel date they take off — and land on the Egypt table."]},
+  {id:"table", t:"The Egypt table", at:[9.5, .6], cam:{tx:4, ty:1.5, tz:-9, r:21, th:.08, ph:.82},
+   say:["Here is Egypt. Each small figure is a client walking their route.", "A solid line is the part they've done; dotted is still to go.", "The little buildings are partners: green ones are on board, brown ones not yet.", "Click a building or a client to see their conversation and anything waiting for your approval."]},
+  {id:"jisr", t:"Jisr — partners", at:[-21.4, -11.6], agent:"jisr", hello:"Welcome! Every partner goes through me.", cam:{tx:-24.5, ty:2, tz:-12, r:11, th:.62, ph:1.12},
+   say:["Jisr looks after our partners: clinics, hospitals, hotels and tourism companies.", "Partners without a city yet are pinned on his board."]},
+  {id:"rawaj", t:"Rawaj — marketing", at:[21.3, -12.6], agent:"rawaj", hello:"Hey! Lights, camera, clients.", cam:{tx:24, ty:2, tz:-13, r:11, th:-.5, ph:1.12},
+   say:["This is Rawaj's studio. He sells Hayakkom's marketing services to clinics and tourism companies."]},
+  {id:"master", t:"Master — the duty manager", at:[16.6, 5.8], agent:"master", hello:"Everything under control.", cam:{tx:19, ty:2, tz:3, r:12, th:-.25, ph:1.15},
+   say:["And this is Master, the duty manager. He walks the floor all day.", "When you ask an agent something, he walks over and stays until they answer."]},
+  {id:"labels", t:"Labels that need you", at:[1, 6.4], cam:{tx:0, ty:0, tz:-4, r:58, th:.3, ph:.95},
+   say:["See the coloured labels? Red means someone is waiting for our reply, or an email bounced.", "Amber means a draft is waiting for your approval. Blue means a flight is coming up.", "Press ⚠ Next issue and I'll take you through them one by one."]},
+  {id:"outside", t:"Outside", at:[33.5, 6.2], cam:{tx:-55, ty:10, tz:-95, r:105, th:.42, ph:1.22},
+   say:["Outside: the pyramids, the Sphinx, the Nile with its yachts and feluccas — and Cairo airport.", "Try Morning, Sunset and Night. At night the lamps come on and the factory keeps working."]},
+  {id:"end", t:"Free roam", at:[40.5, 6.2], cam:{tx:30, ty:2, tz:6, r:20, th:1.1, ph:1.15},
+   say:["That's the tour! Now it's yours: drag to look around, and use the arrow keys or W A S D to move.", "Click anyone to talk to them. Enjoy exploring!"]}
 ];
-var tourI = -1, tourEl = null, tourTimer = null;
-function tourShow(){
-  if(!tourEl){ tourEl = document.createElement("div"); tourEl.className = "wtour"; host.appendChild(tourEl); }
-  clearTimeout(tourTimer);
-  if(tourI < 0){ tourEl.style.display = "none"; return; }
-  var s = TOUR[tourI]; goView(s.v);
-  tourEl.style.display = "block";
-  tourEl.innerHTML = '<small>'+(tourI+1)+' of '+TOUR.length+'</small><b>'+s.t+'</b><p>'+s.x+'</p><div><button class="btn" data-tr="-1">‹ Back</button><button class="btn on" data-tr="1">'+(tourI === TOUR.length-1 ? "Finish" : "Next ›")+'</button><button class="btn" data-tr="0">✕ Stop</button></div><span class="tbar"><i></i></span>';
-  Array.prototype.forEach.call(tourEl.querySelectorAll("[data-tr]"), function(b){ b.onclick = function(){ step(+this.getAttribute("data-tr")); }; });
-  tourTimer = setTimeout(function(){ step(1); }, 14000);
-  function step(d){ if(!d || (d > 0 && tourI === TOUR.length-1)){ tourI = -1; tourShow(); goView("overview"); return; } tourI = Math.max(0, tourI + d); tourShow(); }
+var GUIDE = {p:null, path:[], stop:-1, line:0, lineT:0, arrived:false, paused:false, userT:0}, tourEl = null;
+function near(a, target){ return a + ((((target - a) % (Math.PI*2)) + Math.PI*3) % (Math.PI*2)) - Math.PI; }
+function guidePath(from, to){
+  var pts = [], sideX = function(x){ return x < 0 ? -28.5 : 29; }, outside = function(p){ return p.x > 31.5; };
+  if(outside(from) && !outside(to)){ pts.push(new T.Vector3(30, 0, AISLE)); from = pts[0]; }
+  if(!outside(from) && outside(to)){ return lanePath(from, new T.Vector3(30, 0, AISLE)).concat([to.clone()]); }
+  if(outside(from) && outside(to)) return [to.clone()];
+  return pts.concat(lanePath(from, to));
 }
-W.tour = function(){ tourI = 0; tourShow(); };
+function buildGuide(){
+  var g = person({female:true, skirt:true, suit:0xefe6d2, skirtC:0x1f2d4a, shirt:0x1f2d4a, scarf:0xe2b75a, hair:0x24170f, hairStyle:"long", skin:0xd2a07a, accent:0xe2b75a});
+  g.position.set(40.5, 0, 6.2); g.userData.yaw = Math.PI/2; g.rotation.y = Math.PI/2; g.userData.pick = {kind:"guide"};
+  scene.add(g); pickables.push(g); GUIDE.p = g;
+}
+function tourUI(){
+  if(!tourEl){ tourEl = document.createElement("div"); tourEl.className = "wtour"; host.appendChild(tourEl);
+    tourEl.addEventListener("click", function(e){ var b = e.target.closest("[data-tr]"); if(!b) return; var k = b.getAttribute("data-tr");
+      if(k === "next") nextLine(); else if(k === "back") goStop(Math.max(0, GUIDE.stop - 1)); else if(k === "skip") goStop(Math.min(TOUR.length-1, GUIDE.stop + 1));
+      else if(k === "pause"){ GUIDE.paused = !GUIDE.paused; tourUI(); } else if(k === "roam") endTour(true); }); }
+  if(GUIDE.stop < 0){ tourEl.style.display = "none"; return; }
+  var s = TOUR[GUIDE.stop];
+  tourEl.style.display = "block";
+  tourEl.innerHTML = '<small>Tour · '+(GUIDE.stop+1)+' of '+TOUR.length+'</small><b>'+s.t+'</b>'+
+    '<span class="tdots">'+TOUR.map(function(x, i){ return '<i class="'+(i < GUIDE.stop ? "d" : i === GUIDE.stop ? "c" : "")+'"></i>'; }).join("")+'</span>'+
+    '<div><button class="btn" data-tr="back" title="Previous stop">‹</button><button class="btn" data-tr="pause">'+(GUIDE.paused ? "▶" : "❚❚")+'</button><button class="btn on" data-tr="next">Next ›</button><button class="btn" data-tr="skip" title="Next stop">⏭</button><button class="btn" data-tr="roam">Free roam</button></div>';
+}
+function goStop(i){
+  if(!GUIDE.p) return;
+  GUIDE.stop = i; GUIDE.line = 0; GUIDE.lineT = 0; GUIDE.arrived = false; GUIDE.userT = 0;
+  GUIDE.path = guidePath(GUIDE.p.position.clone(), new T.Vector3(TOUR[i].at[0], 0, TOUR[i].at[1]));
+  if(TOUR[i].id === "outside" || TOUR[i].id === "labels") GUIDE.path = GUIDE.path.length ? GUIDE.path : [];
+  tourUI();
+}
+function arrive(){
+  GUIDE.arrived = true; GUIDE.lineT = 0;
+  var s = TOUR[GUIDE.stop]; if(!s) return;
+  if(s.agent && people[s.agent]){ people[s.agent].userData.waveUntil = performance.now() + 2600; setTimeout(function(){ if(GUIDE.stop >= 0 && TOUR[GUIDE.stop] === s) W.say(s.agent, s.hello); }, 400); }
+  if(s.id === "end") setRoam(true);
+}
+function nextLine(){
+  var s = TOUR[GUIDE.stop]; if(!s) return;
+  if(!GUIDE.arrived){ GUIDE.p.position.copy(GUIDE.path.length ? GUIDE.path[GUIDE.path.length-1] : GUIDE.p.position); GUIDE.path = []; arrive(); return; }
+  GUIDE.line++; GUIDE.lineT = 0;
+  if(GUIDE.line >= s.say.length){ if(GUIDE.stop >= TOUR.length-1) endTour(true); else goStop(GUIDE.stop + 1); }
+}
+function endTour(roam){
+  GUIDE.stop = -1; GUIDE.paused = false; host.classList.remove("touring"); tourUI();
+  if(GUIDE.p && GUIDE.p.position.distanceTo(new T.Vector3(40.5, 0, 6.2)) > .5) GUIDE.path = guidePath(GUIDE.p.position.clone(), new T.Vector3(40.5, 0, 6.2));
+  if(roam) setRoam(true);
+}
+W.tour = function(){ if(W.cine) W.setCine(false); setRoam(false); host.classList.add("touring"); goStop(0); };
+W.touring = function(){ return GUIDE.stop >= 0; };
+function guideTick(t, dt){
+  var g = GUIDE.p; if(!g) return; var u = g.userData, now = performance.now();
+  if(GUIDE.path.length){
+    var to = GUIDE.path[0], d = to.clone().sub(g.position); d.y = 0; var dist = d.length();
+    if(dist < .08){ GUIDE.path.shift(); if(!GUIDE.path.length && GUIDE.stop >= 0) arrive(); }
+    else { g.position.add(d.normalize().multiplyScalar(Math.min(dist, 2.7*dt))); u.yaw = angEase(u.yaw, Math.atan2(d.x, d.z), Math.min(1, dt*6)); g.rotation.y = u.yaw; animPerson(g, "walk", t, dt); }
+  } else {
+    var face = GUIDE.stop >= 0 ? Math.atan2(camera.position.x - g.position.x, camera.position.z - g.position.z) : Math.PI/2;
+    u.yaw = angEase(u.yaw, face, Math.min(1, dt*3)); g.rotation.y = u.yaw;
+    animPerson(g, GUIDE.stop >= 0 ? (GUIDE.line === 0 && GUIDE.lineT < 1.3 && GUIDE.stop === 0 ? "wave" : "talk") : (u.waveUntil > now ? "wave" : "idle"), t, dt);
+  }
+  if(GUIDE.stop < 0) return;
+  var s = TOUR[GUIDE.stop];
+  if(GUIDE.arrived && !GUIDE.paused){ GUIDE.lineT += dt; var L = s.say[GUIDE.line] || ""; if(GUIDE.lineT > Math.max(3.6, L.split(" ").length*.38)) nextLine(); }
+  if(now - GUIDE.userT < 4000) return;           /* you moved the camera yourself: let it be for a moment */
+  if(!GUIDE.arrived && GUIDE.path.length){ var behind = u.yaw + Math.PI + .5; orbit.goal = {tx:g.position.x, ty:1.5, tz:g.position.z, r:10, th:near(orbit.th, behind), ph:1.12}; }
+  else { var c = s.id === "master" && people.master ? Object.assign({}, s.cam, {tx:people.master.position.x, tz:people.master.position.z}) : s.cam; orbit.goal = Object.assign({}, c, {th:near(orbit.th, c.th)}); }
+}
+
+/* ---------------- free roam: walk around with the keyboard or the on-screen pad ---------------- */
+var KEYS = {}, hover = false, padEl = null;
+function setRoam(on){
+  W.roam = on; host.classList.toggle("roaming", on);
+  if(on && !padEl){
+    padEl = document.createElement("div"); padEl.className = "wpad";
+    padEl.innerHTML = '<span class="wroamtip">Free roam · drag to look · W A S D or arrows to move · Q / E to turn</span><div><button class="btn" data-k="turnL">⟲</button><button class="btn" data-k="fwd">▲</button><button class="btn" data-k="turnR">⟳</button><br><button class="btn" data-k="left">◀</button><button class="btn" data-k="back">▼</button><button class="btn" data-k="right">▶</button><button class="btn" data-k="x" title="Stop free roam">✕</button></div>';
+    host.appendChild(padEl);
+    padEl.addEventListener("pointerdown", function(e){ var b = e.target.closest("[data-k]"); if(!b) return; e.preventDefault(); var k = b.getAttribute("data-k"); if(k === "x"){ setRoam(false); return; } KEYS[k] = 1; b.setPointerCapture && b.setPointerCapture(e.pointerId); });
+    var up = function(e){ var b = e.target.closest && e.target.closest("[data-k]"); if(b) KEYS[b.getAttribute("data-k")] = 0; };
+    padEl.addEventListener("pointerup", up); padEl.addEventListener("pointercancel", up); padEl.addEventListener("pointerleave", function(){ KEYS = {}; });
+  }
+  if(on){ orbit.goal = {tx:36, ty:1.8, tz:6.2, r:11, th:near(orbit.th, 1.45), ph:1.25}; orbit.follow = false; }
+}
+W.setRoam = setRoam;
+var KEYMAP = {ArrowUp:"fwd", KeyW:"fwd", ArrowDown:"back", KeyS:"back", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right", KeyQ:"turnL", KeyE:"turnR", KeyR:"in", KeyF:"out"};
+function keyOk(e){ var t = e.target, n = t && t.tagName; return !(n === "INPUT" || n === "TEXTAREA" || n === "SELECT" || (t && t.isContentEditable)) && (W.roam || hover); }
+window.addEventListener("keydown", function(e){ var k = KEYMAP[e.code]; if(!k || !keyOk(e) || !W.ok) return; e.preventDefault(); KEYS[k] = 1; if(!W.roam) setRoam(true); });
+window.addEventListener("keyup", function(e){ var k = KEYMAP[e.code]; if(k) KEYS[k] = 0; if(e.code === "Escape"){ if(W.cine) W.setCine(false); if(GUIDE.stop >= 0) endTour(false); } });
+window.addEventListener("blur", function(){ KEYS = {}; });
+function roamTick(dt){
+  var f = (KEYS.fwd?1:0) - (KEYS.back?1:0), s = (KEYS.right?1:0) - (KEYS.left?1:0), tr = (KEYS.turnR?1:0) - (KEYS.turnL?1:0), z = (KEYS.out?1:0) - (KEYS["in"]?1:0);
+  if(!f && !s && !tr && !z) return;
+  orbit.goal = null; orbit.follow = false; GUIDE.userT = performance.now();
+  var sp = (6 + orbit.r*.35)*dt, fx = -Math.sin(orbit.th), fz = -Math.cos(orbit.th);
+  orbit.tx += (fx*f + -fz*s)*sp; orbit.tz += (fz*f + fx*s)*sp;
+  orbit.th -= tr*dt*1.3; orbit.r = Math.max(4, Math.min(240, orbit.r*(1 + z*dt*1.2)));
+  if(orbit.r < 14) orbit.ph = ease(orbit.ph, 1.3, dt*2);
+}
 
 /* ---------------- extras: cinema, attention walk-through, ambience ---------------- */
 W.setCine = function(on){ W.cine = on; host.classList.toggle("cine", on); if(on){ orbit.goal = Object.assign({}, VIEWS.overview, {r:58, th:orbit.th}); orbit.follow = false; } };
@@ -708,6 +989,7 @@ function frame(now){
     animPerson(p, mode, wallT, dt);
   });
   masterTick(wallT, dt);
+  lifeTick(wallT, dt, run); guideTick(wallT, dt); roamTick(dt);
   boats.forEach(function(b, i){ if(run) b.position.x += b.userData.dir*b.userData.sp*dt*S.speed; if(b.position.x > 260) b.position.x = -260; if(b.position.x < -260) b.position.x = 260; b.position.y = Math.sin(wallT*1.3+i)*.08; b.rotation.z = Math.sin(wallT*1.1+i)*.03; });
   if(jet){ var c = (wallT % 48)/48, z, y; if(c < .25){ z = 50; y = 2.1; } else { var f = (c-.25)/.75; z = 50 - f*f*420; y = 2.1 + Math.max(0, f-.28)*f*160; } jet.position.set(92, y, z); jet.rotation.set(0, Math.PI/2, Math.max(0, Math.min(.25, (y-2.1)*.02))); jet.visible = z > -330; }
   placeClients(wallT, dt);
@@ -735,13 +1017,24 @@ W.init = function(api){
   buildWorld(); controls();
   W.ok = true;
   resize(); if(window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener("resize", resize);
+  host.addEventListener("pointerenter", function(){ hover = true; }); host.addEventListener("pointerleave", function(){ hover = false; });
   if(window.IntersectionObserver) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(host);
   var bs = host.querySelectorAll("[data-tod]"); for(var i=0;i<bs.length;i++) bs[i].onclick = function(){ var k = this.getAttribute("data-tod"); W.todAuto = k === "auto"; setTod(W.todAuto ? autoTod() : k); };
   var vs = host.querySelectorAll("[data-view]"); for(var j=0;j<vs.length;j++) vs[j].onclick = function(){ goView(this.getAttribute("data-view")); };
+  if(W.labels == null) W.labels = true;
   W.todAuto = true; setTod(autoTod());
   update(); applyCam();
   requestAnimationFrame(frame);
 };
 W.update = update;
-W.shot = function(cb){ renderer.render(scene, camera); renderer.domElement.toBlob(cb); };
+W.shot = function(cb){
+  renderer.render(scene, camera);
+  var src = renderer.domElement, c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+  var g = c.getContext("2d"); g.drawImage(src, 0, 0);
+  var img = LOGO.tex && LOGO.tex.image, w = Math.round(c.width*.16), h = img ? Math.round(w*img.height/img.width) : 0, pad = Math.round(w*.08);
+  if(img){ g.fillStyle = "rgba(247,241,227,.92)"; roundRect(g, pad, pad, w+pad*2, h+pad*2, pad); g.fill(); try{ g.drawImage(img, pad*2, pad*2, w, h); }catch(e){} }
+  g.font = Math.round(c.width*.011)+"px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.85)"; g.textAlign = "right";
+  g.fillText("Hayakkom Factory · "+new Date().toLocaleString(), c.width-pad, c.height-pad);
+  c.toBlob(cb);
+};
 })();

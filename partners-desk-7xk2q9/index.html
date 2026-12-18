@@ -667,7 +667,7 @@
     <button class="view-btn" id="view-btn-announce" type="button">📢 Announce</button>
     <button class="view-btn" id="view-btn-forms" type="button">📄 Forms</button>
     <button class="view-btn" id="view-btn-agents" type="button">🤖 Agents</button>
-    <a class="view-btn" href="factory/" style="text-decoration:none" title="3D Egypt map: agents at work, travellers on their routes, partners and live conversations">🏭 Factory</a>
+    <button class="view-btn" id="view-btn-factory" type="button" title="3D Egypt: agents at work, travellers on their routes, partners and live conversations">🏭 Factory</button>
     <span class="tab-actions">
       <span class="who-chip">👤 <span id="who-label">—</span> · <a id="who-switch">switch</a></span>
       <button class="btn" id="hist-btn-top" type="button">🕘 History</button>
@@ -943,6 +943,11 @@
   </div>
   <p class="count-line" id="count-line-h"></p>
   <div id="list-helpers"></div>
+  </div>
+
+  <div id="view-factory" style="display:none">
+    <p style="margin:0 0 6px;font-size:13px;opacity:.75">Click Noor at the entrance for a guided tour. Click an agent to ask them something, a client to read their conversation, a partner to see what waits for your approval. <a href="factory/" target="_blank" rel="noopener">Open full screen ↗</a></p>
+    <iframe id="factory-frame" title="Hayakkom Factory in 3D" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:12px;background:#0b1430"></iframe>
   </div>
 
   <div id="view-agents" style="display:none">
@@ -2791,7 +2796,7 @@
   }
 
   // ---- view toggle ----
-  var VIEWS = ["dashboard","live","partners","customers","helpers","calendar","announce","forms","agents"];
+  var VIEWS = ["dashboard","live","partners","customers","helpers","calendar","announce","forms","agents","factory"];
   var currentView = (function(){ var h = (location.hash||"").slice(1); return VIEWS.indexOf(h) >= 0 ? h : "dashboard"; })();
   var NAV_POP = false;
   function showView(name){
@@ -2808,6 +2813,7 @@
     if(name==="calendar") renderCalendar();
     if(name==="live") liveLoad(); else liveStop();
     if(name==="agents"){ renderAgents(); waLoad(); try{ pull(); }catch(e){} agBadgeNav(); }
+    if(name==="factory"){ var ff = document.getElementById("factory-frame"); if(ff && !ff.getAttribute("src")) ff.setAttribute("src", "factory/?in=hub"); }
     renderUpcoming();
   }
 
@@ -5634,6 +5640,24 @@
   }
   /* ---- WhatsApp conversations (one number, several agents) ---- */
   var WA_LAST = [];
+  /* Bridge for the 3D Factory (factory/ in an iframe of this page): ask an agent, read their chat, open drafts for approval.
+     Everything still goes through the Hub's own functions, so nothing is sent without someone approving it here. */
+  window.HK_BRIDGE = {
+    me: function(){ return myName(); },
+    msgs: function(k){ return agMsgs(k).slice(-30); },
+    busy: function(k){ return !!AG_BUSY[k]; },
+    ask: function(k, text){ return agAskAs(k, String(text||""), myName() + " (from the Factory)").then(function(ok){ var m = agMsgs(k); return ok ? m[m.length-1] : null; }); },
+    waiting: function(recId){
+      var out = [];
+      ["partner","customer","helper"].forEach(function(kind){ try{ suggestionsFor(kind).forEach(function(s){ if(!s.sent && s.rec && s.rec.id === recId) out.push({ key:s.key, label:s.label || "Suggestion", subject:(s.draft && s.draft.subject) || "", why:s.why || "" }); }); }catch(e){} });
+      return out;
+    },
+    review: function(key){
+      var hit = null;
+      ["partner","customer","helper"].forEach(function(kind){ if(hit) return; try{ hit = suggestionsFor(kind).filter(function(s){ return s.key === key; })[0] || null; }catch(e){} });
+      if(hit){ openPreview(hit); return true; } return false;
+    }
+  };
   var HUB_WA_URL = "https://zara.sherif-mansour-85.workers.dev/hub/wa", WA_NAMES = { zara:"Zara", rafiq:"Rafiq", jisr:"Jisr", amin:"Amin", rawaj:"Rawaj" }, WA_BUSY = false, WA_OPEN = {};
   function waLoad(){
     var box = document.getElementById("wa-list"); if(!box || WA_BUSY) return; WA_BUSY = true;

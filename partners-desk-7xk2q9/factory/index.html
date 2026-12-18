@@ -84,6 +84,39 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .belt{animation:belt 1.2s linear infinite}
 @keyframes belt{to{stroke-dashoffset:-24}}
 .paused .robot .bob,.paused .robot.busy .arm,.paused .led,.paused .belt{animation-play-state:paused}
+.brand{display:flex;align-items:center;gap:10px}.brand .lg{background:#f7f1e3;border-radius:10px;padding:5px 9px;display:inline-flex;box-shadow:0 1px 0 #0002}.brand .lg img{height:26px;width:auto;display:block}
+.brand .bt{display:flex;flex-direction:column;line-height:1.15}
+.wlogo{position:absolute;left:12px;top:12px;z-index:3;background:rgba(247,241,227,.93);border-radius:12px;padding:6px 11px;pointer-events:none;box-shadow:0 4px 18px #0005}.wlogo img{height:24px;display:block}
+#world.cine .whud,#world.touring .whud{opacity:0;pointer-events:none;transition:opacity .4s}#world.cine .whud *,#world.touring .whud *{pointer-events:none}
+.wtag{border-radius:12px;box-shadow:0 4px 16px #0004}
+.wtag.bub{white-space:normal;max-width:240px;background:rgba(255,253,248,.96);color:#1f2a2c;border-color:#e2b75a66;font-size:12.5px;line-height:1.35;padding:7px 10px}
+.wtag.bub.guide{max-width:300px;border-color:#e2b75a;font-size:13.5px;padding:9px 12px}
+.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6b7472;margin:0 2px;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{50%{opacity:.25;transform:translateY(-2px)}}
+.wtag.attn{display:flex;align-items:center;gap:6px;font-weight:600}.wtag.attn .lv{width:9px;height:9px;border-radius:50%;flex:none;animation:pulse 1.6s infinite}
+.wtag.attn.red{border-color:#ef6b6b}.wtag.attn.red .lv{background:#ef6b6b;box-shadow:0 0 0 0 #ef6b6b88}
+.wtag.attn.amber{border-color:#e2b75a}.wtag.attn.amber .lv{background:#e2b75a;box-shadow:0 0 0 0 #e2b75a88}
+.wtag.attn.blue{border-color:#5aa9e2}.wtag.attn.blue .lv{background:#5aa9e2;box-shadow:0 0 0 0 #5aa9e288}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.wtour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;background:rgba(14,22,26,.9);border:1px solid #e2b75a88;border-radius:16px;padding:10px 14px;color:#e8efe9;display:none;min-width:min(440px,calc(100% - 24px));text-align:center;backdrop-filter:blur(6px);box-shadow:0 10px 30px #0007}
+.wtour small{display:block;color:#8fa5a3;font-size:11px}.wtour b{display:block;font-size:15px;margin:2px 0 6px}
+.wtour .tdots{display:flex;gap:5px;justify-content:center;margin-bottom:8px}.wtour .tdots i{width:7px;height:7px;border-radius:50%;background:#ffffff33}.wtour .tdots i.d{background:#2bb3a8}.wtour .tdots i.c{background:#e2b75a;transform:scale(1.3)}
+.wtour .btn{margin:0 2px;border-radius:10px}
+.wpad{position:absolute;right:12px;top:12px;z-index:4;display:none;flex-direction:column;align-items:flex-end;gap:6px}#world.roaming .wpad{display:flex}
+.wpad .wroamtip{background:rgba(14,22,26,.85);color:#e8efe9;border-radius:10px;padding:4px 9px;font-size:11.5px}
+.wpad .btn{width:38px;height:34px;margin:2px;border-radius:10px;background:rgba(20,32,36,.85);color:#e8efe9;border-color:#ffffff22;padding:0;touch-action:none}
+.wfind{background:rgba(20,32,36,.85);color:#e8efe9;border:1px solid #ffffff22;border-radius:8px;padding:5px 8px;font-size:12px;width:150px}
+.panel{width:min(440px,calc(100% - 32px));max-height:72vh;border-radius:18px}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;padding:6px 2px;margin:6px 0}
+.cm{border-radius:14px;padding:7px 10px;font-size:13px;white-space:pre-wrap;word-break:break-word;max-width:88%}
+.cm small{display:block;color:var(--mute);font-size:10.5px;margin-bottom:2px}
+.cm.me{align-self:flex-end;background:#e2b75a33;border:1px solid #e2b75a66}.cm.ag{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.cm.cl{align-self:flex-start;background:var(--panel2);border-left:4px solid var(--mute)}
+.chatin{display:flex;gap:6px;margin-top:6px}.chatin textarea{flex:1;min-height:44px;max-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px;resize:vertical;font:inherit}
+.chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:600}.chip.on{background:#3fae6a33;color:#58c27d;border:1px solid #3fae6a}.chip.off{background:#8a6a4833;color:#d4a77a;border:1px solid #8a6a48}
+.appr{border:1px solid #e2b75a66;background:#e2b75a14;border-radius:12px;padding:8px 10px;margin:6px 0}.appr b{display:block}.appr span{display:block;color:var(--mute);font-size:12px;margin:2px 0 6px}
+.issue{display:flex;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}.issue .lv{width:9px;height:9px;border-radius:50%;flex:none}.issue.red .lv{background:#ef6b6b}.issue.amber .lv{background:#e2b75a}.issue.blue .lv{background:#5aa9e2}
+@media (prefers-reduced-motion:reduce){.wtag.attn .lv,.typing i{animation:none}}
 @media (prefers-reduced-motion:reduce){.robot .bob,.robot.busy .arm,.led,.belt,.msg{animation:none}}
 </style>
 </head>
@@ -99,7 +132,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 
 <div id="app" style="display:none">
   <div class="top">
-    <div class="brand">Hayakkom <b>Factory</b><span id="demoTag"></span><small id="sub">Egypt operations · live from the Hub</small></div>
+    <div class="brand"><span class="lg"><img id="logoImg" src="/assets/logo.png" alt="Hayakkom"></span><span class="bt"><span>Factory<span id="demoTag"></span></span><small id="sub">Egypt operations · live from the Hub</small></span></div>
     <button class="btn" id="play" title="Pause or play the animation">❚❚ Pause</button>
     <select class="btn" id="speed" title="Animation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
     <select class="btn" id="agentFilter" title="Show one agent"></select>
@@ -110,16 +143,18 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <button class="btn" id="theme" title="Light or dark">◐ Theme</button>
     <button class="btn" id="savePng" title="Save the map as a picture">Save picture</button>
     <button class="btn" id="download" title="Download this view to open on your computer, even offline">⬇ Download</button>
-    <a class="btn" href="../" style="text-decoration:none">← Hub</a>
+    <a class="btn" id="hubLink" href="../#factory" target="_top" style="text-decoration:none">← Hub</a>
   </div>
   <div class="stat" id="stats"></div>
   <div class="card" style="margin:12px 16px 0">
-    <h2>Hayakkom Factory in 3D <span>drag to turn · right-drag or shift-drag to move · scroll or pinch to zoom · click a robot, client or partner · double-click to reset</span></h2>
+    <h2>Hayakkom Factory in 3D <span>drag to turn · right-drag or shift-drag to move · scroll or pinch to zoom · arrow keys or W A S D to walk · click a person, client or partner</span></h2>
     <div id="world">
+      <div class="wlogo"><img class="logoImg" src="/assets/logo.png" alt="Hayakkom"></div>
       <div id="wtags"></div>
       <div class="whud">
         <span class="wgrp"><button class="btn" data-tod="auto" title="Cairo time now">Cairo now</button><button class="btn" data-tod="morning">🌅 Morning</button><button class="btn" data-tod="midday">☀️ Midday</button><button class="btn" data-tod="sunset">🌇 Sunset</button><button class="btn" data-tod="night">🌙 Night</button></span>
-        <span class="wgrp"><button class="btn" data-view="overview">Whole floor</button><button class="btn" data-view="line">The line</button><button class="btn" data-view="table">Egypt table</button><button class="btn" data-view="outside">Cairo outside</button><button class="btn" data-view="follow" title="Click a client first">Follow client</button><button class="btn" id="wshot" title="Save this 3D view as a picture">📸</button></span>
+        <span class="wgrp"><button class="btn on" id="wtour" title="Noor walks you through the factory">🎬 Show me around</button><button class="btn" data-view="roam" title="Walk around with the arrow keys or W A S D">🚶 Free roam</button><button class="btn" id="wcine" title="Slow camera tour, hands-free">🎥 Cinema</button><button class="btn" id="wissue" title="Go to the next thing that needs you">⚠ Next issue</button><input class="wfind" id="wfind" list="wfindL" placeholder="🔎 Find a name…" aria-label="Find a client, partner or agent"><datalist id="wfindL"></datalist><button class="btn on" id="wlabels" title="Show or hide labels">🏷 Labels</button><button class="btn" id="wsound" title="Soft factory sound">🔇 Sound</button></span>
+        <span class="wgrp"><button class="btn" data-view="overview">Whole floor</button><button class="btn" data-view="line">The line</button><button class="btn" data-view="table">Egypt table</button><button class="btn" data-view="giza">Giza</button><button class="btn" data-view="airport">Airport</button><button class="btn" data-view="outside">Cairo outside</button><button class="btn" data-view="follow" title="Click a client first">Follow client</button><button class="btn" id="wshot" title="Save this 3D view as a picture">📸</button></span>
       </div>
     </div>
   </div>
@@ -131,7 +166,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     </div>
     <div class="right">
       <div class="card">
-        <h2>Agent floor — who is working on what <span>click a robot</span></h2>
+        <h2>Agent floor — who is working on what <span>click an agent to talk to them</span></h2>
         <svg id="floor" viewBox="0 0 640 330" role="img" aria-label="Agents at their stations on the client conveyor"></svg>
       </div>
       <div class="card">
@@ -300,7 +335,8 @@ function build(d){
   }).filter(function(t){ return t.stage>=0; });
   var partners = parts.filter(function(p){ return !/low priority/i.test(p.status||""); }).map(function(p){
     var cs = findCities(allText(p)), city = cs[0] || null;
-    return {r:p, name:p.name||"Partner", city:city, ll:city?CITIES[city]:null, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||""};
+    return {r:p, name:p.name||"Partner", city:city, ll:city?CITIES[city]:null, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||"",
+      onboard:/live|active|approved|signed|on ?board|contracted/i.test(p.status||"")};
   });
   var queues = {}; AGENTS.forEach(function(a){ queues[a.id] = []; });
   travellers.forEach(function(t){ if(t.stage<5) queues[t.agent].push({label:who(t.name)+" — "+(t.need||STAGES[t.stage]), len:threadLen(t.r)}); });
@@ -308,11 +344,38 @@ function build(d){
   helps.filter(function(h){ return /new/i.test(h.status||""); }).forEach(function(h){ queues.master.push({label:"Applicant "+who(h.name)+" — "+(h.profession||""), len:threadLen(h)}); });
   var pending = drafts.filter(function(x){ return !x.status || /pending/i.test(x.status); });
   pending.forEach(function(x){ queues.master.push({label:"Draft waiting for your OK: "+(x.label||x.subject||""), len:String(x.body||"").length}); });
+  var draftsBy = {};
+  pending.forEach(function(x){ if(x.record_id) (draftsBy[x.record_id] = draftsBy[x.record_id] || []).push(x); });
+  travellers.forEach(function(t){ t.drafts = draftsBy[t.r.id] || []; });
+  partners.forEach(function(p){ p.drafts = draftsBy[p.r.id] || []; });
+  /* what needs a person, labelled in the 3D view: red = someone is waiting, amber = needs your OK, blue = coming up */
+  var attn = [], DAY = 864e5;
+  function lastMsg(r){ var th = r.thread||[]; return th.length ? th[th.length-1] : null; }
+  function waitDays(r, kind){ var m = lastMsg(r); if(!m) return -1; var sp = speaker({m:m, r:r, kind:kind}); if(sp.tag !== "client" && sp.tag !== "partner") return -1; var d = Date.parse(m.date); return isNaN(d) ? -1 : Math.floor((now-d)/DAY); }
+  travellers.forEach(function(t, i){
+    var m = lastMsg(t.r), w = waitDays(t.r, "customer");
+    if(m && /mail system/i.test(m.from||"")) attn.push({kind:"trav", i:i, lvl:"red", text:"Email bounced"});
+    else if(t.stage < 5 && w >= 1) attn.push({kind:"trav", i:i, lvl:"red", text:"Waiting for our reply · "+w+"d"});
+    if(t.drafts.length) attn.push({kind:"trav", i:i, lvl:"amber", text:"✉ "+t.drafts.length+" to approve"});
+    if(t.dates && t.dates.start > now && t.dates.start - now <= 3*DAY) attn.push({kind:"trav", i:i, lvl:"blue", text:"✈ Flies in "+Math.max(1, Math.ceil((t.dates.start-now)/DAY))+" days"});
+  });
+  partners.forEach(function(p, i){
+    var w = waitDays(p.r, "partner");
+    if(p.drafts.length) attn.push({kind:"partner", i:i, lvl:"amber", text:"✉ "+p.drafts.length+" to approve"});
+    if(w >= 2 && !/low priority|declin|closed/i.test(p.status)) attn.push({kind:"partner", i:i, lvl:"red", text:"Waiting for our reply · "+w+"d"});
+  });
+  AGENTS.forEach(function(a){
+    var q = queues[a.id], tok = q.reduce(function(s2, x){ return s2 + x.len; }, 0)/4, c = tok/CTX_BUDGET;
+    if(c >= .85) attn.push({kind:"agent", id:a.id, lvl:"red", text:a.name+"'s memory is nearly full"});
+    else if(q.length >= 6 && a.id !== "master") attn.push({kind:"agent", id:a.id, lvl:"amber", text:a.name+" has "+q.length+" open"});
+  });
+  if(pending.length) attn.push({kind:"agent", id:"master", lvl:"amber", text:pending.length+" draft"+(pending.length>1?"s need":" needs")+" your OK"});
+  var LV = {red:0, amber:1, blue:2}; attn.sort(function(a, b){ return LV[a.lvl] - LV[b.lvl]; });
   var msgs = [];
   function addMsgs(list, kind){ list.forEach(function(r){ (r.thread||[]).forEach(function(m){ msgs.push({r:r, kind:kind, m:m, t:Date.parse(m.date)||0}); }); }); }
   addMsgs(cust,"customer"); addMsgs(parts,"partner"); addMsgs(helps,"helper");
   msgs.sort(function(a,b){ return a.t-b.t; });
-  return {travellers:travellers, partners:partners, queues:queues, msgs:msgs.slice(-80), drafts:pending.length, counts:{cust:cust.length, parts:parts.length, helps:helps.length}};
+  return {travellers:travellers, partners:partners, queues:queues, msgs:msgs.slice(-80), drafts:pending.length, attn:attn, counts:{cust:cust.length, parts:parts.length, helps:helps.length}};
 }
 
 /* ---------- map ---------- */
@@ -521,6 +584,7 @@ function speaker(x){
   var n = f.replace(/<[^>]*>/g,"").replace(/\((?:website chat|chat|form)\)/i,"").trim() || x.r.name;
   return x.kind==="partner" ? {name:who(n), color:"#a685f0", tag:"partner"} : x.kind==="helper" ? {name:who(n), color:"#ec7fb0", tag:"applicant"} : {name:who(n), color:"#e2b75a", tag:"client"};
 }
+function mask(txt){ txt = String(txt||""); return S.priv ? txt.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"•••@•••").replace(/\+?\d[\d\s-]{7,}\d/g,"•••") : txt; }
 function pushFeed(){
   var M = S.model, f = $("feed");
   if(!M.msgs.length){ f.innerHTML = '<p style="color:var(--mute);padding:8px">No conversations yet.</p>'; return; }
@@ -528,7 +592,8 @@ function pushFeed(){
   if(!list.length) return;
   var x = list[S.feedI % list.length]; S.feedI++;
   var sp = speaker(x), txt = String(x.m.text||"").replace(/\s+\n/g,"\n").trim();
-  if(S.priv) txt = txt.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"•••@•••").replace(/\+?\d[\d\s-]{7,}\d/g,"•••");
+  txt = mask(txt);
+  if(window.HK3D && HK3D.ok && Date.now() - x.t < 864e5) HK3D.ping();
   var el = document.createElement("div"); el.className = "msg"; el.style.borderLeftColor = sp.color;
   el.innerHTML = '<div class="who" style="color:'+sp.color+'">'+esc(sp.name)+'<span class="meta">'+esc(sp.tag)+' · '+esc(x.m.date||"")+' · about '+esc(who(x.r.name))+'</span></div><div class="txt">'+esc(txt.slice(0,260))+(txt.length>260?'…':'')+'</div>';
   f.appendChild(el); while(f.children.length>40) f.removeChild(f.firstChild); f.scrollTop = f.scrollHeight;
@@ -553,28 +618,95 @@ function drawCards(){
   $("travNote").textContent = inEg + " in Egypt · " + air + " flying · " + M.travellers.filter(function(t){ return t.prog<=0; }).length + " at home";
 }
 $("travs").addEventListener("click", function(e){ var c = e.target.closest(".trav"); if(c) select(+c.dataset.t); });
-function select(i){ S.sel = S.sel===i ? null : i; drawCards(); drawTravellers(); if(window.HK3D && HK3D.ok) HK3D.update(); if(S.sel!=null) showTraveller(S.model.travellers[i]); }
+function select(i, focus){ S.sel = (S.sel===i && !focus) ? null : i; drawCards(); drawTravellers(); if(window.HK3D && HK3D.ok){ HK3D.update(); if(focus && S.sel!=null) HK3D.focus("trav", i); } if(S.sel!=null) showTraveller(S.model.travellers[i], i); }
 
 /* ---------- detail panel ---------- */
 function panel(html){ $("pbody").innerHTML = html; $("panel").style.display = "block"; }
 $("px").onclick = function(){ $("panel").style.display = "none"; };
 $("pbody").addEventListener("click", function(e){ var b = e.target.closest("[data-only]"); if(b){ $("agentFilter").value = b.dataset.only; $("agentFilter").onchange(); } });
-function showAgent(id){
-  var a = AG[id], q = S.model.queues[id];
-  panel('<h3 style="color:'+a.color+'">'+a.name+' — '+a.role+'</h3><p style="color:var(--mute);margin:0 0 6px">'+q.length+' open items. Memory load is an estimate from the length of their open conversations.</p><ol>'+
-    q.slice(0,40).map(function(x){ return '<li>'+esc(x.label)+' <span style="color:var(--mute)">· ~'+(Math.round(x.len/400)/10)+'k tokens</span></li>'; }).join("")+'</ol>'+
-    '<button class="btn" data-only="'+id+'">Show only '+a.name+'</button>');
+/* The Hub page hosts the Factory in an iframe and lends it a bridge: ask an agent, read their chat, open drafts for approval.
+   Opened on its own (or downloaded), the Factory shows a link to the Hub instead. The demo has a pretend agent so you can try it. */
+function BR(){ try{ if(window.parent !== window && window.parent.HK_BRIDGE) return window.parent.HK_BRIDGE; }catch(e){} return S.demo ? DEMO_BR : null; }
+var DEMO_MSGS = {}, DEMO_BR = {
+  demo:true, me:function(){ return "You"; }, msgs:function(k){ return DEMO_MSGS[k] || []; }, busy:function(){ return false; },
+  ask:function(k, text){ var l = DEMO_MSGS[k] = DEMO_MSGS[k] || []; l.push({role:"user", by:"You", text:text, at:new Date().toISOString()});
+    return new Promise(function(res){ setTimeout(function(){ var m = {role:"agent", text:"(Demo reply) Good question. In the real Hub I would check the open cases and prepare a draft for your approval — nothing goes out until someone approves it.", at:new Date().toISOString()}; l.push(m); res(m); }, 2200); }); },
+  waiting:function(){ return []; }, review:function(){ return false; }
+};
+function hhmm(at){ var d = new Date(at); return isNaN(d) ? "" : d.toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"}); }
+function agentChat(id){
+  var a = AG[id], br = BR(), el = $("chatLog"); if(!el || !br) return;
+  var list = br.msgs(id) || [];
+  el.innerHTML = list.length ? list.map(function(m){ var me = m.role === "user"; return '<div class="cm '+(me?"me":"ag")+'"><small>'+esc(me ? (m.by||"You") : a.name)+' · '+esc(hhmm(m.at))+'</small>'+esc(mask(m.text))+'</div>'; }).join("") :
+    '<p style="color:var(--mute);margin:4px 0">No messages yet. Ask '+a.name+' anything about their work.</p>';
+  if(S.asking === id) el.innerHTML += '<div class="cm ag"><small>'+a.name+'</small><span class="typing"><i></i><i></i><i></i></span></div>';
+  el.scrollTop = el.scrollHeight;
 }
-function showTraveller(t){
-  var r = t.r, last = (r.thread||[]).slice(-3);
+function showAgent(id){
+  var a = AG[id], q = S.model.queues[id], br = BR(); S.panelFor = "agent:"+id;
+  var head = '<h3 style="color:'+a.color+'">'+a.name+' <span style="color:var(--mute);font-weight:400;font-size:13px">— '+a.role+'</span></h3>';
+  var queue = '<details style="margin-top:8px"><summary>'+q.length+' open item'+(q.length===1?"":"s")+' · memory is an estimate from their open conversations</summary><ol>'+
+    q.slice(0,40).map(function(x){ return '<li>'+esc(x.label)+' <span style="color:var(--mute)">· ~'+(Math.round(x.len/400)/10)+'k tokens</span></li>'; }).join("")+'</ol>'+
+    '<button class="btn" data-only="'+id+'">Show only '+a.name+'</button></details>';
+  if(!br){ panel(head+'<p style="margin:6px 0">To talk to '+a.name+', open the Factory inside the Hub — your conversation is shared with the Agents page there.</p><a class="btn on" href="../#factory" target="_top" style="text-decoration:none">Open in the Hub</a>'+queue); return; }
+  panel(head+(br.demo ? '<p style="margin:0;color:#ef9a4b;font-size:12px">Demo: replies are pretend.</p>' : '')+'<div class="chat" id="chatLog"></div>'+
+    '<div class="chatin"><textarea id="chatTx" placeholder="Ask '+a.name+' something…"></textarea><button class="btn on" id="chatGo">Send</button></div>'+
+    '<p style="font-size:11.5px;color:var(--mute);margin:6px 0 0">Agents explain, plan and draft. Nothing reaches a client or partner until someone approves it in the Hub.</p>'+queue);
+  agentChat(id);
+  var send = function(){
+    var tx = $("chatTx"), text = tx.value.trim(); if(!text || S.asking) return;
+    tx.value = ""; S.asking = id;
+    var W3 = window.HK3D && HK3D.ok ? HK3D : null;
+    if(W3){ W3.visit(id); W3.think(id, true); }
+    agentChat(id);
+    br.ask(id, text).then(function(m){
+      S.asking = null;
+      if(W3){ W3.think(id, false); W3.say(id, m && m.text ? m.text : "Sorry, I couldn't answer just now. Please try again."); setTimeout(function(){ W3.release(); }, 6000); }
+      if(S.panelFor === "agent:"+id) agentChat(id);
+    }, function(){ S.asking = null; if(W3){ W3.think(id, false); W3.release(); } if(S.panelFor === "agent:"+id) agentChat(id); });
+    if(S.panelFor === "agent:"+id) agentChat(id);
+  };
+  $("chatGo").onclick = send;
+  $("chatTx").onkeydown = function(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } };
+  setTimeout(function(){ var t = $("chatTx"); if(t) t.focus(); }, 50);
+}
+function convo(r, kind){
+  var th = r.thread || [];
+  if(!th.length) return '<p style="color:var(--mute);margin:4px 0">No conversation yet.</p>';
+  return '<div class="chat">'+th.slice(-40).map(function(m){ var sp = speaker({m:m, r:r, kind:kind}), mine = sp.tag === "agent" || sp.tag === "team";
+    return '<div class="cm '+(mine?"me":"cl")+'" style="'+(mine?"":"border-left-color:"+sp.color)+'"><small><b style="color:'+sp.color+'">'+esc(sp.name)+'</b> · '+esc(m.date||"")+(m.subject?' · '+esc(m.subject):'')+'</small>'+esc(mask(String(m.text||"").trim()).slice(0, 2000))+'</div>'; }).join("")+'</div>';
+}
+function approvals(r, drafts){
+  var br = BR(), live = br && !br.demo ? br.waiting(r.id) : null, list = live || (drafts||[]).map(function(d){ return {key:d.id, label:d.label||d.subject||"Draft", subject:d.subject||"", why:""}; });
+  if(!list.length) return '<p style="color:var(--mute);margin:4px 0">✓ Nothing waiting for your approval.</p>';
+  return list.map(function(x){ return '<div class="appr"><b>✉ '+esc(x.label)+'</b><span>'+esc(x.subject||x.why||"Drafted and waiting for a person to check it.")+'</span>'+
+    (live ? '<button class="btn on" data-review="'+esc(x.key)+'">Review &amp; approve</button>' : '<a class="btn on" href="../#factory" target="_top" style="text-decoration:none">Review in the Hub</a>')+'</div>'; }).join("");
+}
+function issuesFor(kind, i){ return (S.model.attn||[]).filter(function(a){ return a.kind === kind && a.i === i; }).map(function(a){ return '<div class="issue '+a.lvl+'"><span class="lv"></span>'+esc(a.text)+'</div>'; }).join(""); }
+function showTraveller(t, i){
+  if(i == null) i = S.model.travellers.indexOf(t);
+  var r = t.r; S.panelFor = "trav:"+i;
   panel('<h3>'+esc(who(t.name))+' '+t.country.flag+'</h3><p style="margin:0 0 6px;color:var(--mute)">'+esc(t.need)+' · '+STAGES[t.stage]+' · agent '+AG[t.agent].name+' · Hub status "'+esc(r.status||"")+'"</p>'+
-    '<p style="margin:0 0 6px"><b>Route:</b> '+t.stops.map(function(s){ return esc(s.name); }).join(" → ")+'</p>'+
+    issuesFor("trav", i)+
+    '<p style="margin:6px 0"><b>Route:</b> '+t.stops.map(function(s){ return esc(s.name); }).join(" → ")+'</p>'+
     (r.summary && !S.priv ? '<p style="margin:0 0 6px">'+esc(r.summary)+'</p>' : '')+
-    (last.length ? '<b>Latest messages</b><ul>'+last.map(function(m){ return '<li><b>'+esc(speaker({m:m,r:r,kind:"customer"}).name)+'</b> '+esc(m.date||"")+': '+esc(String(m.text||"").slice(0,160))+'</li>'; }).join("")+'</ul>' : ''));
+    '<b>Waiting for your approval</b>'+approvals(r, t.drafts)+
+    '<b>Conversation</b>'+convo(r, "customer")+
+    '<button class="btn" data-follow="'+i+'">🎯 Follow in 3D</button>');
 }
 function showPartner(p){
-  panel('<h3>'+esc(who(p.name))+'</h3><p style="margin:0;color:var(--mute)">'+esc(p.cat)+' · '+esc(p.city||"city not given yet")+' · '+esc(p.status)+' · handled by '+AG[p.agent].name+'</p>'+(p.r.summary && !S.priv ? '<p>'+esc(p.r.summary)+'</p>' : ''));
+  var i = S.model.partners.indexOf(p); S.panelFor = "partner:"+i;
+  panel('<h3>'+esc(who(p.name))+' <span class="chip '+(p.onboard?"on":"off")+'">'+(p.onboard?"On board":"Not on board yet")+'</span></h3><p style="margin:0;color:var(--mute)">'+esc(p.cat)+' · '+esc(p.city||"city not given yet")+' · '+esc(p.status)+' · handled by '+AG[p.agent].name+'</p>'+
+    issuesFor("partner", i)+
+    (p.r.summary && !S.priv ? '<p>'+esc(p.r.summary)+'</p>' : '')+
+    '<b>Actions to approve</b>'+approvals(p.r, p.drafts)+
+    '<b>Conversation</b>'+convo(p.r, "partner"));
 }
+$("pbody").addEventListener("click", function(e){
+  var b = e.target.closest("[data-review]"); if(b){ var br = BR(); if(br && br.review(b.getAttribute("data-review"))) b.textContent = "Opened in the Hub ↗"; else b.textContent = "Not found — refresh the Hub"; return; }
+  var f = e.target.closest("[data-follow]"); if(f && window.HK3D && HK3D.ok){ HK3D.focus("trav", +f.getAttribute("data-follow")); }
+});
+$("px").addEventListener("click", function(){ S.panelFor = null; });
 
 /* ---------- controls ---------- */
 $("play").onclick = function(){ S.playing = !S.playing; this.textContent = S.playing ? "❚❚ Pause" : "▶ Play"; document.body.classList.toggle("paused", !S.playing); };
@@ -614,13 +746,15 @@ $("download").onclick = function(){
   var names = Object.keys(FILES).map(function(k){ return FILES[k]; });
   var page = window.HK_SOURCE ? Promise.resolve(window.HK_SOURCE) : fetch(location.pathname, {cache:"no-store"}).then(function(r){ return r.text(); });
   var lib = function(n){ return fetch(n).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ libs[n] = t; }, function(){}); }, libs = {};
-  Promise.all([page, lib("three.min.js"), lib("world.js")].concat(S.demo ? [] : names.map(function(n){ return getEnc(n).then(function(j){ emb[n]=j; }, function(){}); })))
+  var logo = fetch("/assets/logo.png").then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ emb._logo = fr.result; res(); }; fr.onerror = function(){ res(); }; fr.readAsDataURL(b); }); }, function(){});
+  Promise.all([page, lib("three.min.js"), lib("world.js"), logo].concat(S.demo ? [] : names.map(function(n){ return getEnc(n).then(function(j){ emb[n]=j; }, function(){}); })))
   .then(function(res){
     var src = res[0];
+    var lg = emb._logo || window.HK_LOGO || ""; delete emb._logo;
     if(S.demo) emb = {demo:true};
-    var inject = "<script>window.HK_EMBED=" + JSON.stringify(emb).replace(/</g,"\\u003c") + ";window.HK_SAVED=" + JSON.stringify(new Date().toISOString()) + ";window.HK_SOURCE=" + JSON.stringify(src).replace(/</g,"\\u003c") + ";<\/script>";
+    var inject = "<script>window.HK_LOGO=" + JSON.stringify(lg) + ";window.HK_EMBED=" + JSON.stringify(emb).replace(/</g,"\\u003c") + ";window.HK_SAVED=" + JSON.stringify(new Date().toISOString()) + ";window.HK_SOURCE=" + JSON.stringify(src).replace(/</g,"\\u003c") + ";<\/script>";
     Object.keys(libs).forEach(function(n){ src = src.replace('<scr'+'ipt src="'+n+'"><\/scr'+'ipt>', function(){ return "<script>" + libs[n].replace(/<\/script/gi, "<\\/script") + "<\/script>"; }); });
-    var html = src.replace("<head>", "<head>" + inject).replace('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', "").replace('href="../"', 'href="https://www.hayakkom.com/partners-desk-7xk2q9/"');
+    var html = src.replace("<head>", "<head>" + inject).replace('<link rel="icon" href="/favicon.svg" type="image/svg+xml">', "").split('href="../#factory"').join('href="https://www.hayakkom.com/partners-desk-7xk2q9/#factory"');
     save(new Blob([html], {type:"text/html"}), "Hayakkom-Factory-"+new Date().toISOString().slice(0,10)+".html");
     btn.textContent = "⬇ Download";
   }, function(){ btn.textContent = "⬇ Download"; alert("Couldn't prepare the download. Check your connection and try again."); });
@@ -633,13 +767,31 @@ function stats(){
     '<span>· Partners <b>'+c.parts+'</b></span><span>Applicants <b>'+c.helps+'</b></span><span>Drafts waiting for you <b>'+M.drafts+'</b></span>' +
     (window.HK_SAVED ? '<span>· Offline copy saved '+esc(new Date(window.HK_SAVED).toLocaleString())+'</span>' : '');
 }
-function redraw(){ drawMap(); drawTravellers(); drawFloor(); drawCards(); stats(); if(window.HK3D && HK3D.ok) HK3D.update(); }
+function redraw(){ drawMap(); drawTravellers(); drawFloor(); drawCards(); stats(); findList(); if(window.HK3D && HK3D.ok) HK3D.update(); }
 function init3d(){
   if(S.w3d || !window.HK3D) return; S.w3d = 1;
   try{ HK3D.init({S:S, AGENTS:AGENTS, AG:AG, STAGES:STAGES, EGYPT:EGYPT, NILE:NILE, ROSETTA:ROSETTA, DAMIETTA:DAMIETTA, LAKE:LAKE, CITIES:CITIES,
     MINOR:{"Giza":1,"Sheikh Zayed":1,"6th October":1,"El Gouna":1,"Sahl Hasheesh":1,"Dahab":1}, cat:cat, who:who, esc:esc, inEgypt:inEgypt, CTX_BUDGET:CTX_BUDGET,
     select:select, showAgent:showAgent, showPartner:showPartner, save:save}); }catch(e){ if(window.console) console.error(e); }
+  if(!HK3D.ok) return;
+  $("wtour").onclick = function(){ HK3D.tour(); };
+  $("wcine").onclick = function(){ HK3D.setCine(!HK3D.cine); };
+  $("wissue").onclick = function(){ if(!HK3D.nextIssue()) panel('<h3>All clear</h3><p>Nothing needs you right now.</p>'); };
+  $("wlabels").onclick = function(){ HK3D.labels = !HK3D.labels; this.classList.toggle("on", HK3D.labels); HK3D.update(); };
+  $("wsound").onclick = function(){ HK3D.sound(!HK3D.soundOn); this.textContent = HK3D.soundOn ? "🔊 Sound" : "🔇 Sound"; this.classList.toggle("on", !!HK3D.soundOn); };
+  $("wshot").onclick = function(){ HK3D.shot(function(b){ if(b) save(b, "Hayakkom-Factory-3D-"+new Date().toISOString().slice(0,10)+".png"); }); };
+  $("wfind").onchange = function(){
+    var v = this.value.trim().toLowerCase(), M = S.model; if(!v) return;
+    var ag = AGENTS.filter(function(a){ return a.name.toLowerCase() === v; })[0];
+    if(ag){ HK3D.focus("agent", ag.id); showAgent(ag.id); this.value = ""; return; }
+    var ti = -1; M.travellers.forEach(function(t, i){ if(ti < 0 && String(who(t.name)).toLowerCase().indexOf(v) >= 0) ti = i; });
+    if(ti >= 0){ select(ti, true); this.value = ""; return; }
+    var pi = -1; M.partners.forEach(function(p, i){ if(pi < 0 && String(who(p.name)).toLowerCase().indexOf(v) >= 0) pi = i; });
+    if(pi >= 0){ HK3D.focus("partner", pi); showPartner(M.partners[pi]); this.value = ""; }
+  };
 }
+function findList(){ var M = S.model, o = AGENTS.map(function(a){ return a.name; }).concat(M.travellers.map(function(t){ return who(t.name); }), M.partners.map(function(p){ return who(p.name); }));
+  $("wfindL").innerHTML = o.map(function(x){ return '<option value="'+esc(x)+'">'; }).join(""); }
 var last = 0, feedAcc = 0, floorAcc = 0;
 function tick(now){
   var dt = last ? Math.min(0.1, (now-last)/1000) : 0; last = now;
@@ -651,6 +803,8 @@ function tick(now){
   }
   requestAnimationFrame(tick);
 }
+(function(){ var src = window.HK_LOGO; var im = document.querySelectorAll("#logoImg,.logoImg");
+  for(var i=0;i<im.length;i++){ if(src) im[i].src = src; im[i].onerror = function(){ this.parentNode.style.display = "none"; }; } })();
 function start(d, demo){
   S.data = d; S.demo = demo; S.model = build(d);
   $("gate").style.display = "none"; $("app").style.display = "block";
@@ -690,7 +844,7 @@ function demoData(){
       {id:"dp8",name:"Demo Physio Centre",category:"Medical",status:"Live Partner",summary:"Physiotherapy centre, city not given"}
     ],
     helpers:[{id:"h1",name:"Applicant A",profession:"Interpreter / Translator",status:"New Applicant",thread:[{from:"Applicant A",date:iso(-1),subject:"Application",text:"I speak Arabic and English and would love to help families."}]}],
-    drafts:[{id:"d1",label:"Reply to Traveller B",status:"pending",body:"Draft reply"},{id:"d2",label:"Written prices needed",status:"pending",body:"Draft"}]
+    drafts:[{id:"d1",record_id:"demo-Traveller B",label:"Reply to Traveller B",subject:"Your indicative estimate (SAR, excluding flights)",status:"pending",body:"Draft reply"},{id:"d2",record_id:"dp4",label:"Written prices needed",subject:"Could you send your written price list?",status:"pending",body:"Draft"}]
   };
 }
 
