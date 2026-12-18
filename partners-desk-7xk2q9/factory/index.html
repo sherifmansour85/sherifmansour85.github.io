@@ -138,6 +138,12 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #world.touring .wdock,#world.cine .wdock,#world.cine .wmap{opacity:0;pointer-events:none}
 #world.roaming .wdock{bottom:auto;top:12px;left:12px;transform:none;padding:5px 8px;gap:6px}#world.roaming .wdk{width:34px;height:34px}#world.roaming .wdk b{font-size:13px}#world.roaming .wlogo{display:none}
 @media (max-width:640px){.wdock{gap:6px;padding:5px 8px}.wdk{width:36px;height:36px}.wdk b{font-size:14px}.wmap{width:200px}}
+.wside{position:absolute;bottom:16px;z-index:4;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;color:#e8efe9;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;
+  background:radial-gradient(circle at 38% 30%,#4c575c,#252c2f 60%,#171c1e);box-shadow:0 6px 14px #000b,inset 0 2px 2px #ffffff26,inset 0 -3px 6px #0009}
+.wside span{font-size:34px;line-height:26px;margin-top:-4px}.wside small{font-size:8.5px;color:#cfd8dc;margin-top:1px}
+.wsideL{left:16px}.wsideR{right:16px}.wside.on,.wside:active{transform:translateY(2px);box-shadow:0 3px 6px #000b,inset 0 2px 6px #000a;background:radial-gradient(circle at 38% 30%,#e2b75a,#a8822f 70%)}
+#world.roaming .wside,#world.touring .wside,#world.cine .wside{display:none}
+@media (max-width:640px){.wside{width:46px;height:46px;bottom:68px}.wsideL{left:10px}.wsideR{right:10px}.wside small{display:none}}
 .wfind{background:rgba(20,32,36,.85);color:#e8efe9;border:1px solid #ffffff22;border-radius:8px;padding:5px 8px;font-size:12px;width:150px}
 .panel{width:min(440px,calc(100% - 32px));max-height:72vh;border-radius:18px}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;padding:6px 2px;margin:6px 0}

@@ -1130,6 +1130,20 @@ function buildNav(){
   NAV.dock = document.createElement("div"); NAV.dock.className = "wdock";
   NAV.dock.innerHTML = F.AGENTS.map(function(a){ return '<button class="wdk" data-agent="'+a.id+'" title="'+a.name+' — '+a.role+'" style="--c:'+a.color+'"><b>'+a.name.charAt(0)+'</b><span>'+a.name+'</span><i></i></button>'; }).join("");
   host.appendChild(NAV.dock);
+  /* turn left / right: tap = a quarter-turn step, press and hold = keep turning */
+  ["L", "R"].forEach(function(sd){
+    var b = document.createElement("button"); b.className = "wside wside" + sd; b.type = "button";
+    b.title = sd === "L" ? "Turn left — tap, or press and hold" : "Turn right — tap, or press and hold";
+    b.innerHTML = sd === "L" ? '<span>‹</span><small>Turn left</small>' : '<span>›</span><small>Turn right</small>';
+    var k = sd === "L" ? "turnL" : "turnR", t0 = 0, held = null;
+    b.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); t0 = performance.now(); b.setPointerCapture && b.setPointerCapture(e.pointerId); b.classList.add("on");
+      held = setTimeout(function(){ orbit.goal = null; orbit.follow = false; KEYS[k] = 1; }, 220); });
+    var end = function(){ if(!t0) return; clearTimeout(held); b.classList.remove("on");
+      if(!KEYS[k]){ remember(); orbit.follow = false; if(W.cine) W.setCine(false); var g = orbit.goal || {tx:orbit.tx, ty:orbit.ty, tz:orbit.tz, r:orbit.r, th:orbit.th, ph:orbit.ph}; orbit.goal = Object.assign({}, g, {th:g.th + (sd === "L" ? Math.PI/4 : -Math.PI/4)}); }
+      KEYS[k] = 0; t0 = 0; };
+    b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+    host.appendChild(b);
+  });
   NAV.dock.addEventListener("click", function(e){ var b = e.target.closest("[data-agent]"); if(!b) return; var id = b.getAttribute("data-agent"); remember(); W.focus("agent", id); F.showAgent(id); });
 }
 var navAcc = 0;
