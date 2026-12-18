@@ -810,7 +810,12 @@ function controls(){
   function up(e){ var one = Object.keys(pts).length === 1; delete pts[e.pointerId]; if(one && moved < 6 && e.type === "pointerup") pick(e); start = null; }
   el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   el.addEventListener("wheel", function(e){ e.preventDefault(); orbit.goal = null; orbit.r = Math.max(5, Math.min(240, orbit.r * Math.pow(1.0015, e.deltaY))); }, {passive:false});
-  el.addEventListener("dblclick", function(){ goView("overview"); });
+  el.addEventListener("dblclick", function(e){
+    var rc = el.getBoundingClientRect(), m = new T.Vector2(((e.clientX-rc.left)/rc.width)*2-1, -((e.clientY-rc.top)/rc.height)*2+1), pt = new T.Vector3();
+    ray.setFromCamera(m, camera);
+    if(ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), pt) && Math.abs(pt.x) < 400 && Math.abs(pt.z) < 400) flyTo(pt.x, pt.z, Math.max(9, Math.min(orbit.r*.55, inHall(pt.x, pt.z) ? 18 : 45)));
+    else { remember(); goView("overview"); }
+  });
 }
 function pick(e){
   var rc = renderer.domElement.getBoundingClientRect(), m = new T.Vector2(((e.clientX-rc.left)/rc.width)*2-1, -((e.clientY-rc.top)/rc.height)*2+1);
@@ -1047,9 +1052,107 @@ function frame(now){
   applyCam();
   renderer.render(scene, camera);
   tags(now);
+  navTick(dt, now);
 }
 
 function resize(){ var w = host.clientWidth, h = host.clientHeight; if(!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+
+
+/* ---------------- getting around: mini-map, team dock, double-click to fly, back, number keys ---------------- */
+var NAV = {mode:"hall", manualUntil:0, hist:[], el:null, me:null, here:null, dock:null, ripple:null, rippleT:0};
+var MAPS = {hall:{x0:-37, x1:43, z0:-27, z1:17, w:224}, world:{x0:-125, x1:115, z0:-150, z1:32, w:224}};
+var PLACES = [
+  ["Zara's desk", -24, 2, "hall"], ["Rafiq's desk", -15, 2, "hall"], ["Amin's desk", -6, 2, "hall"], ["Jisr's desk", -24, -13, "hall"], ["Rawaj's desk", 24, -14, "hall"],
+  ["the duty manager", 20, 2, "hall"], ["the Egypt table", 4, -11, "hall"], ["the boarding gate", 12, 5, "hall"], ["the entrance", 33, 6, "hall"],
+  ["the Nile", 0, -64, "world"], ["the Sphinx", -52, -92, "world"], ["the pyramids of Giza", -72, -125, "world"], ["Cairo airport", 70, -25, "world"], ["Cairo and its tower", 75, -125, "world"]];
+function mk(){ return MAPS[NAV.mode]; }
+function mK(m){ return m.w/(m.x1-m.x0); }
+function toMap(m, x, z){ var k = mK(m); return [(x-m.x0)*k, (z-m.z0)*k]; }
+function inHall(x, z){ return x > -36 && x < 42 && z > -26 && z < 16; }
+function remember(){ NAV.hist.push({tx:orbit.tx, ty:orbit.ty, tz:orbit.tz, r:orbit.r, th:orbit.th, ph:orbit.ph}); if(NAV.hist.length > 30) NAV.hist.shift(); navBack(); }
+function navBack(){ var b = NAV.el && NAV.el.querySelector("[data-n=back]"); if(b) b.disabled = !NAV.hist.length; }
+function goBack(){ var h = NAV.hist.pop(); navBack(); if(!h) return; orbit.follow = false; if(W.cine) W.setCine(false); orbit.goal = h; }
+function flyTo(x, z, r){ remember(); orbit.follow = false; if(W.cine) W.setCine(false); orbit.goal = {tx:x, ty:inHall(x, z) ? 1 : 2, tz:z, r:r, th:orbit.th, ph:Math.min(orbit.ph, 1.08)}; showRipple(x, z); }
+function showRipple(x, z){
+  if(!NAV.ripple){ NAV.ripple = new T.Mesh(new T.RingGeometry(.8, 1, 48), new T.MeshBasicMaterial({color:0xe2b75a, transparent:true, opacity:.9, side:T.DoubleSide, depthWrite:false})); NAV.ripple.rotation.x = -Math.PI/2; scene.add(NAV.ripple); }
+  NAV.ripple.position.set(x, .06, z); NAV.ripple.visible = true; NAV.rippleT = 0;
+}
+function mapSvg(mode){
+  var m = MAPS[mode], h = Math.round((m.z1-m.z0)*mK(m)), o = [], P = function(x, z){ return toMap(m, x, z).map(function(v){ return v.toFixed(1); }); };
+  var rect = function(x0, z0, x1, z1, fill, extra){ var a = P(x0, z0), b = P(x1, z1); return '<rect x="'+a[0]+'" y="'+a[1]+'" width="'+(b[0]-a[0]).toFixed(1)+'" height="'+(b[1]-a[1]).toFixed(1)+'" fill="'+fill+'" '+(extra||"")+'/>'; };
+  var txt = function(x, z, t, sz, col, anchor){ var a = P(x, z); return '<text x="'+a[0]+'" y="'+a[1]+'" font-size="'+(sz||8.5)+'" fill="'+(col||"#cfd8dc")+'" text-anchor="'+(anchor||"middle")+'">'+t+'</text>'; };
+  if(mode === "hall"){
+    o.push(rect(-33, -24.5, 33, 13.5, "#2a3236", 'rx="4" stroke="#8fb9d6" stroke-opacity=".55" stroke-width="1"'));
+    o.push(rect(TABLE.x-11.7, TABLE.z-9.7, TABLE.x+11.7, TABLE.z+9.7, "#1f5f80", 'rx="3" data-go="table" class="hot"'));
+    o.push(rect(TABLE.x-8, TABLE.z-6, TABLE.x+8, TABLE.z+6, "#d8b27a", 'rx="2" pointer-events="none"'));
+    o.push(txt(TABLE.x, TABLE.z+1.5, "Egypt table", 8.5, "#3a2a14"));
+    var a = P(-29, 5.6), b = P(10, 5.6); o.push('<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#e2b75a" stroke-width="2.4" stroke-dasharray="4 3" data-go="line" class="hot"/>');
+    o.push(txt(-9, 10.5, "the line →", 8, "#e2b75a"));
+    o.push(txt(12, 9.5, "✈ gate", 8));
+    o.push(rect(31.5, 3.5, 33.5, 8.5, "#e2b75a", 'rx="1"')); o.push(txt(37.5, 2.4, "entrance", 7.5));
+    Object.keys(ST).forEach(function(id){ var q = P(ST[id].x, ST[id].z), ag = F.AG[id] || {}; o.push('<g class="hot" data-agent="'+id+'"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7.5" fill="'+(ag.color||"#999")+'" stroke="#0e171b" stroke-width="1.5"/><text x="'+q[0]+'" y="'+(+q[1]+3).toFixed(1)+'" font-size="8.5" font-weight="700" fill="#0e171b" text-anchor="middle">'+String(ag.name||id).charAt(0)+'</text></g>'); });
+  } else {
+    o.push(rect(m.x0, -71, m.x1, -57, "#2b7fb5")); o.push(txt(-100, -62.5, "Nile", 8.5, "#d8ecf7", "start"));
+    o.push(rect(86, -150, 98, 32, "#3a3f45")); o.push(rect(48, -36, 64, -8, "#6f8fa8", 'rx="3" data-go="airport" class="hot"')); o.push(txt(70, -40, "✈ Airport", 9, "#e8efe9"));
+    o.push(rect(20, -150, 115, -96, "#4a4f55", 'rx="3" data-go="outside" class="hot"')); o.push(txt(68, -100.5, "Cairo", 9, "#e8efe9"));
+    var tw = P(60, -120); o.push('<circle cx="'+tw[0]+'" cy="'+tw[1]+'" r="2.6" fill="#b07a4a"/>');
+    [[-75,-118,15],[-40,-138,12],[-100,-142,8]].forEach(function(pq){ var c = P(pq[0], pq[1]), r = pq[2]*mK(m); o.push('<polygon class="hot" data-go="giza" points="'+c[0]+','+(c[1]-r).toFixed(1)+' '+(c[0]-r).toFixed(1)+','+(+c[1]+r*.7).toFixed(1)+' '+(+c[0]+r).toFixed(1)+','+(+c[1]+r*.7).toFixed(1)+'" fill="#d8b27a" stroke="#a5824a"/>'); });
+    var sx = P(-52, -92); o.push('<circle class="hot" data-go="giza" cx="'+sx[0]+'" cy="'+sx[1]+'" r="3" fill="#cfa36b" stroke="#7a5a30"/>'); o.push(txt(-70, -94, "Giza", 9, "#f1dcc0"));
+    o.push(rect(-33, -24.5, 33, 13.5, "#2a3236", 'rx="2" stroke="#e2b75a" stroke-width="1.2" data-go="overview" class="hot"')); o.push(txt(0, -2, "Hayakkom", 8.5, "#e2b75a"));
+  }
+  return '<svg viewBox="0 0 '+m.w+' '+h+'" width="'+m.w+'" height="'+h+'"><rect width="'+m.w+'" height="'+h+'" fill="'+(mode === "hall" ? "#162024" : "#c9a876")+'"/>'+o.join("")+
+    '<g class="me" pointer-events="none"><path d="M0 0 L26 -11 A28 28 0 0 1 26 11 Z" fill="#e2b75a" opacity=".28"/><circle r="4.5" fill="#e2b75a" stroke="#fff" stroke-width="1.5"/></g></svg>';
+}
+function drawMapMode(mode){
+  NAV.mode = mode; var box = NAV.el.querySelector(".wmapbody"); box.innerHTML = mapSvg(mode); NAV.me = box.querySelector(".me");
+  NAV.el.querySelectorAll("[data-mode]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mode") === mode); });
+}
+function buildNav(){
+  NAV.el = document.createElement("div"); NAV.el.className = "wmap";
+  NAV.el.innerHTML = '<div class="wmaphead"><button class="wmb" data-n="back" title="Back to where you were (B)" disabled>◀</button><span class="wmhere">📍 …</span><button class="wmb" data-n="fold" title="Show or hide the map">🗺</button></div>'+
+    '<div class="wmaptabs"><button data-mode="hall">Inside the hall</button><button data-mode="world">Outside</button></div><div class="wmapbody"></div>'+
+    '<div class="wmapfoot">Tap the map to fly there · double-click the 3D view · keys 1–6</div>';
+  host.appendChild(NAV.el);
+  if(host.clientWidth < 700) NAV.el.classList.add("fold");
+  drawMapMode("hall");
+  NAV.el.addEventListener("click", function(e){
+    var b = e.target.closest("[data-n],[data-mode],[data-go],[data-agent]");
+    if(b && b.getAttribute("data-n") === "back"){ goBack(); return; }
+    if(b && b.getAttribute("data-n") === "fold"){ NAV.el.classList.toggle("fold"); return; }
+    if(b && b.hasAttribute("data-mode")){ NAV.manualUntil = performance.now() + 15000; drawMapMode(b.getAttribute("data-mode")); return; }
+    if(b && b.hasAttribute("data-agent")){ var id = b.getAttribute("data-agent"); remember(); W.focus("agent", id); F.showAgent(id); return; }
+    if(b && b.hasAttribute("data-go")){ remember(); goView(b.getAttribute("data-go")); return; }
+    var svg = e.target.closest("svg"); if(!svg) return;
+    var rc = svg.getBoundingClientRect(), m = mk(), k = mK(m) * rc.width/m.w, x = m.x0 + (e.clientX-rc.left)/k, z = m.z0 + (e.clientY-rc.top)/k;
+    flyTo(x, z, inHall(x, z) ? 14 : 40);
+  });
+  /* the team dock: one tap flies to an agent and opens their chat */
+  NAV.dock = document.createElement("div"); NAV.dock.className = "wdock";
+  NAV.dock.innerHTML = F.AGENTS.map(function(a){ return '<button class="wdk" data-agent="'+a.id+'" title="'+a.name+' — '+a.role+'" style="--c:'+a.color+'"><b>'+a.name.charAt(0)+'</b><span>'+a.name+'</span><i></i></button>'; }).join("");
+  host.appendChild(NAV.dock);
+  NAV.dock.addEventListener("click", function(e){ var b = e.target.closest("[data-agent]"); if(!b) return; var id = b.getAttribute("data-agent"); remember(); W.focus("agent", id); F.showAgent(id); });
+}
+var navAcc = 0;
+function navTick(dt, now){
+  if(NAV.ripple && NAV.ripple.visible){ NAV.rippleT += dt; var f = NAV.rippleT/1.1; NAV.ripple.scale.setScalar(1 + f*5); NAV.ripple.material.opacity = .9*(1-f); if(f >= 1) NAV.ripple.visible = false; }
+  if(!NAV.el) return;
+  var want = inHall(orbit.tx, orbit.tz) && orbit.r < 75 ? "hall" : "world";
+  if(want !== NAV.mode && now > NAV.manualUntil) drawMapMode(want);
+  var m = mk(), q = toMap(m, orbit.tx, orbit.tz), ang = Math.atan2(-Math.cos(orbit.th), -Math.sin(orbit.th))*180/Math.PI;
+  q[0] = Math.max(4, Math.min(m.w-4, q[0])); q[1] = Math.max(4, Math.min((m.z1-m.z0)*mK(m)-4, q[1]));
+  if(NAV.me) NAV.me.setAttribute("transform", "translate("+q[0].toFixed(1)+","+q[1].toFixed(1)+") rotate("+ang.toFixed(1)+")");
+  navAcc += dt; if(navAcc < .4) return; navAcc = 0;
+  var best = null, bd = 1e9; PLACES.forEach(function(p){ var d = Math.hypot(p[1]-orbit.tx, p[2]-orbit.tz); if(d < bd){ bd = d; best = p; } });
+  var here = !best ? "" : orbit.r > 110 ? "Bird's-eye view" : orbit.r > 60 ? (bd < 45 ? "Above " + best[0] : "Bird's-eye view") : (bd < (best[3] === "hall" ? 6 : 25) ? "At " : "Near ") + best[0];
+  var hs = NAV.el.querySelector(".wmhere"); if(hs.textContent !== "📍 " + here) hs.textContent = "📍 " + here;
+  if(NAV.dock) F.AGENTS.forEach(function(a){ var b = NAV.dock.querySelector('[data-agent="'+a.id+'"] i'), n = people[a.id] && people[a.id].userData.n || 0; if(b && b.textContent !== (n ? String(n) : "")) b.textContent = n ? String(n) : ""; });
+}
+var NUMKEYS = {Digit1:"overview", Digit2:"line", Digit3:"table", Digit4:"giza", Digit5:"airport", Digit6:"outside"};
+window.addEventListener("keydown", function(e){
+  if(!W.ok || !keyOk(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(NUMKEYS[e.code]){ e.preventDefault(); remember(); goView(NUMKEYS[e.code]); }
+  else if(e.code === "KeyB"){ e.preventDefault(); goBack(); }
+});
 
 W.init = function(api){
   F = api; S = api.S; host = document.getElementById("world"); tagsEl = document.getElementById("wtags");
@@ -1062,13 +1165,13 @@ W.init = function(api){
   scene = new T.Scene();
   camera = new T.PerspectiveCamera(45, 1, .1, 1600);
   ray = new T.Raycaster();
-  buildWorld(); controls();
+  buildWorld(); controls(); buildNav();
   W.ok = true;
   resize(); if(window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener("resize", resize);
   host.addEventListener("pointerenter", function(){ hover = true; }); host.addEventListener("pointerleave", function(){ hover = false; });
   if(window.IntersectionObserver) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(host);
   var bs = document.querySelectorAll(".whud [data-tod]"); for(var i=0;i<bs.length;i++) bs[i].onclick = function(){ var k = this.getAttribute("data-tod"); W.todAuto = k === "auto"; setTod(W.todAuto ? autoTod() : k); };
-  var vs = document.querySelectorAll(".whud [data-view]"); for(var j=0;j<vs.length;j++) vs[j].onclick = function(){ goView(this.getAttribute("data-view")); };
+  var vs = document.querySelectorAll(".whud [data-view]"); for(var j=0;j<vs.length;j++) vs[j].onclick = function(){ var k = this.getAttribute("data-view"); if(k !== "roam") remember(); goView(k); };
   if(W.labels == null) W.labels = true;
   W.todAuto = true; setTod(autoTod());
   update(); applyCam();

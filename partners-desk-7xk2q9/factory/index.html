@@ -121,6 +121,23 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wjb:active,.wjb.on{transform:translateY(2px);box-shadow:0 3px 6px #000b,inset 0 2px 6px #000a}
 .wjx{position:absolute;right:16px;top:12px;pointer-events:auto;width:36px;height:36px;font-size:15px}
 @media (max-width:640px){.wjoy{width:112px;height:112px;left:14px;bottom:14px}.wjknob{width:54px;height:54px;margin:-27px 0 0 -27px}.wjbtns{right:14px;bottom:14px;grid-template-columns:repeat(2,46px);gap:9px}.wjb{width:46px;height:46px;font-size:17px}}
+.wmap{position:absolute;right:12px;top:12px;z-index:5;width:236px;background:rgba(14,22,26,.9);border:1px solid #ffffff22;border-radius:16px;padding:6px;color:#e8efe9;box-shadow:0 10px 28px #0007;font-size:11.5px}
+.wmaphead{display:flex;align-items:center;gap:6px}.wmhere{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.wmb{width:28px;height:26px;border-radius:9px;border:1px solid #ffffff22;background:#22303a;color:#e8efe9;cursor:pointer;font-size:12px;padding:0}.wmb:disabled{opacity:.35;cursor:default}
+.wmaptabs{display:flex;gap:4px;margin:6px 0}.wmaptabs button{flex:1;border:1px solid #ffffff1e;background:transparent;color:#cfd8dc;border-radius:8px;padding:3px 0;font-size:11px;cursor:pointer}.wmaptabs button.on{background:#e2b75a;color:#1b1408;border-color:#e2b75a}
+.wmapbody svg{display:block;width:100%;height:auto;border-radius:10px;cursor:crosshair}.wmapbody .hot{cursor:pointer}.wmapbody .hot:hover{filter:brightness(1.25)}
+.wmapfoot{color:#8fa5a3;font-size:10.5px;margin-top:5px;text-align:center}
+.wmap.fold{width:auto}.wmap.fold .wmaptabs,.wmap.fold .wmapbody,.wmap.fold .wmapfoot,.wmap.fold .wmhere,.wmap.fold [data-n=back]{display:none}
+#world.roaming .wmap{top:52px}
+.wdock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;gap:10px;padding:7px 12px;background:rgba(14,22,26,.78);border:1px solid #ffffff1c;border-radius:999px;box-shadow:0 10px 24px #0007}
+.wdk{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--c);cursor:pointer;padding:0;color:#0e171b;
+  background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--c);box-shadow:0 4px 10px #0008;transition:transform .15s}
+.wdk:hover{transform:translateY(-4px) scale(1.08)}.wdk b{font-size:17px}
+.wdk span{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#0e171b;color:#e8efe9;border-radius:6px;padding:2px 7px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}.wdk:hover span{opacity:1}
+.wdk i{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;border-radius:9px;background:#ef6b6b;color:#fff;font-size:10.5px;font-style:normal;line-height:17px;font-weight:700}.wdk i:empty{display:none}
+#world.touring .wdock,#world.cine .wdock,#world.cine .wmap{opacity:0;pointer-events:none}
+#world.roaming .wdock{bottom:auto;top:12px;left:12px;transform:none;padding:5px 8px;gap:6px}#world.roaming .wdk{width:34px;height:34px}#world.roaming .wdk b{font-size:13px}#world.roaming .wlogo{display:none}
+@media (max-width:640px){.wdock{gap:6px;padding:5px 8px}.wdk{width:36px;height:36px}.wdk b{font-size:14px}.wmap{width:200px}}
 .wfind{background:rgba(20,32,36,.85);color:#e8efe9;border:1px solid #ffffff22;border-radius:8px;padding:5px 8px;font-size:12px;width:150px}
 .panel{width:min(440px,calc(100% - 32px));max-height:72vh;border-radius:18px}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;padding:6px 2px;margin:6px 0}
@@ -255,7 +272,7 @@ function sessPw(){
   try{ var o = JSON.parse(localStorage.getItem("hk_stay_v1")||"null"); if(o && o.pw && o.until > Date.now()) return o.pw; }catch(e){}
   return null;
 }
-var b64 = function(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); };
+var b64 = function(s){ var bin = atob(s), n = bin.length, u = new Uint8Array(n); for(var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u; };
 function decrypt(pw, enc){
   return crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]).then(function(k){
     return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(enc.salt), iterations:200000, hash:"SHA-256"}, k, {name:"AES-GCM", length:256}, false, ["decrypt"]);
@@ -267,6 +284,7 @@ function getEnc(name){
   return fetch(BASE + name + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
 }
 function loadAll(pw){
+  try{ var br = window.parent !== window && window.parent.HK_BRIDGE, hd = br && br.data && br.data(); if(hd) return Promise.resolve({customers:hd.customers, partners:hd.partners, helpers:hd.helpers, drafts:hd.drafts}); }catch(e){}
   var keys = Object.keys(FILES), out = {};
   return Promise.all(keys.map(function(k){
     return getEnc(FILES[k]).then(function(enc){ return decrypt(pw, enc); }).then(function(v){ out[k]=v; }, function(e){ out[k]=null; if(k==="customers") throw e; });

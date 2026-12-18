@@ -466,7 +466,7 @@
 
   /* sticky glass navigation */
   .view-toggle{position:sticky;top:10px;z-index:30;padding:8px;border-radius:22px;background:rgba(255,255,255,.62);
-    border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+    border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .view-btn{border:0;background:transparent;color:var(--sub);padding:9px 15px;font-weight:600;transition:background .25s,color .25s,transform .2s,box-shadow .25s}
   .view-btn:hover{background:rgba(14,138,147,.08);color:var(--ink)}
   .view-btn.active{background:linear-gradient(135deg,#0B2A31,#0E6F77);color:#fff;box-shadow:0 6px 16px -6px rgba(14,111,119,.6),inset 0 1px 0 rgba(255,255,255,.18)}
@@ -478,8 +478,11 @@
   }
 
   /* glass surfaces */
-  .card,.kpi,.toolbar,.sugg-wrap,.upcoming-panel,.ag-panel,.dash-card,.cal-panel{background:var(--glass)!important;border:1px solid rgba(255,255,255,.75)!important;
-    box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-radius:var(--r)}
+  /* speed: no live blur behind every card (it was redrawn on every scroll); a slightly stronger tint looks the same */
+  .card,.kpi,.toolbar,.sugg-wrap,.upcoming-panel,.ag-panel,.dash-card,.cal-panel{background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.75)!important;
+    box-shadow:var(--shadow);border-radius:var(--r)}
+  /* speed: cards far off screen are not drawn until you scroll near them */
+  #app-content .card,#app-content .sugg-item{content-visibility:auto;contain-intrinsic-size:auto 260px}
   .card{padding:18px 20px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
   .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
   .card.flag-new{box-shadow:var(--shadow),inset 3px 0 0 #C9A23A!important;border-color:rgba(201,162,58,.45)!important}
@@ -531,6 +534,7 @@
 
   /* entry motion */
   #app-content .card,#app-content .kpi,#app-content .sugg-item{animation:hkRise .45s cubic-bezier(.2,.8,.2,1) both}
+  #app-content .card:nth-child(n+9),#app-content .sugg-item:nth-child(n+9){animation:none}
   @keyframes hkRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
   /* password gate: a calm, dark aurora */
@@ -559,8 +563,8 @@
   .dash-title{font-size:22px}
   .stat,.chart-card{border-color:rgba(255,255,255,.75)!important}
   .brief-tile{border-top-color:rgba(255,255,255,.75)!important;border-right-color:rgba(255,255,255,.75)!important;border-bottom-color:rgba(255,255,255,.75)!important}
-  .stat,.chart-card,.brief-tile{background:var(--glass)!important;box-shadow:var(--shadow);border-radius:18px!important;
-    backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);transition:transform .25s,box-shadow .25s}
+  .stat,.chart-card,.brief-tile{background:rgba(255,255,255,.78)!important;box-shadow:var(--shadow);border-radius:18px!important;
+    transition:transform .25s,box-shadow .25s}
   .stat:hover,.brief-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
   .stat .s-num{font-size:30px;background:linear-gradient(120deg,#0B2A31,#0E8A93);-webkit-background-clip:text;background-clip:text;color:transparent}
   .cols .col i{background:linear-gradient(180deg,#14B3BC,#0B6E76)!important;border-radius:6px 6px 2px 2px;transition:filter .2s}
@@ -577,7 +581,7 @@
   .cols{min-width:0}.chart-card{min-width:0;overflow:hidden}
   @media (max-width:560px){.cal-day{padding:3px;font-size:10.5px}}
   @media (max-width:560px){.toolbar select{flex:1 1 calc(50% - 8px)}.toolbar select#f-view,.toolbar input[type=search]{flex-basis:100%}}
-  .wa-box{margin-top:18px;padding:18px 20px;border-radius:20px;background:var(--glass);border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .wa-box{margin-top:18px;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow)}
   .wa-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
   .wa-head h3{margin:0 0 4px;font-weight:800;letter-spacing:-.02em}.wa-head h3 small{font-weight:500;color:var(--sub);font-size:.7em;margin-inline-start:6px}
   .wa-head p{margin:0 0 10px;color:var(--sub);font-size:12.5px;max-width:760px}
@@ -1270,7 +1274,7 @@
   // Still client-side (a public static site has no server to hold the key instead),
   // so it deters casual/accidental access and offline brute-forcing is the residual
   // risk, not "view page source and read the data." ----
-  var b64 = function(s){ return Uint8Array.from(atob(s), function(c){return c.charCodeAt(0);}); };
+  var b64 = function(s){ var bin = atob(s), n = bin.length, u = new Uint8Array(n); for(var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u; };
   async function deriveKey(password, saltB64){
     var baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
     return crypto.subtle.deriveKey(
@@ -1311,6 +1315,7 @@
   function sessSet(v){
     try{ if(v) sessionStorage.setItem(SESSION_PW, v); else sessionStorage.removeItem(SESSION_PW); }catch(e){}
     var rec = JSON.stringify({ pw: v, until: Date.now() + STAY_MS });
+    if(!v){ KC = {}; try{ localStorage.removeItem(KC_KEY); }catch(e){} }
     try{ if(v) localStorage.setItem(STAY_KEY, rec); else localStorage.removeItem(STAY_KEY); }
     catch(e){ /* storage full: drop the work-in-progress copy and the failed-sync log, then try again */
       try{ localStorage.removeItem("hk_work_v1"); localStorage.removeItem("hk_sync_failed_v1"); if(v) localStorage.setItem(STAY_KEY, rec); }catch(e2){} }
@@ -1340,17 +1345,44 @@
   var CUST_P = getEnc("customers.enc.json").then(function(j){ ENCRYPTED_CUST = j; return j; });
   document.getElementById("pw-submit").addEventListener("click", tryUnlock);
   document.getElementById("pw-input").addEventListener("keydown", function(e){ if(e.key==="Enter") tryUnlock(); });
+  // Speed: deriving a key from the password is deliberately slow (200,000 rounds) and every data file has its own
+  // salt. Each derived key is kept on this device next to the saved sign-in, tied to the password, so a reload
+  // opens at once; a file with a new salt (after the hourly refresh) or another password derives a fresh key.
+  // Signing out clears them.
+  var KC_KEY = "hk_kc_v1", KC = null;
+  function kcLoad(){ if(KC) return KC; try{ KC = JSON.parse(localStorage.getItem(KC_KEY) || "{}") || {}; }catch(e){ KC = {}; } return KC; }
+  function kcSave(){ try{ var ks = Object.keys(KC).sort(function(a, b){ return (KC[a].t||0) - (KC[b].t||0); }); while(ks.length > 24) delete KC[ks.shift()]; localStorage.setItem(KC_KEY, JSON.stringify(KC)); }catch(e){} }
+  function kcTag(password, salt){ return crypto.subtle.digest("SHA-256", new TextEncoder().encode("hk-kc|" + salt + "|" + password)).then(function(h){ return btoa(String.fromCharCode.apply(null, new Uint8Array(h).slice(0, 12))); }); }
+  function keyFor(password, salt){
+    var c = kcLoad()[salt];
+    return kcTag(password, salt).then(function(tag){
+      if(c && c.p === tag) return crypto.subtle.importKey("raw", b64(c.k), "AES-GCM", false, ["decrypt"]).then(function(k){ return {key:k, cached:true}; });
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]).then(function(base){
+        return crypto.subtle.deriveKey({ name:"PBKDF2", salt:b64(salt), iterations:200000, hash:"SHA-256" }, base, { name:"AES-GCM", length:256 }, true, ["decrypt"]);
+      }).then(function(k){ return {key:k, cached:false, tag:tag}; });
+    });
+  }
   function decryptWith(password, enc){
-    return deriveKey(password, enc.salt).then(function(key){
-      return crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(enc.iv) }, key, b64(enc.data));
+    if(enc.__p && enc.__pw === password) return enc.__p;      // already being opened (started early, in parallel)
+    var p = keyFor(password, enc.salt).then(function(kk){
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(enc.iv) }, kk.key, b64(enc.data)).then(function(buf){
+        if(!kk.cached) crypto.subtle.exportKey("raw", kk.key).then(function(raw){ kcLoad()[enc.salt] = { k: btoa(String.fromCharCode.apply(null, new Uint8Array(raw))), p: kk.tag, t: Date.now() }; kcSave(); }).catch(function(){});
+        return buf;
+      }, function(err){ if(kk.cached){ delete kcLoad()[enc.salt]; kcSave(); } throw err; });
     }).then(function(plainBuf){ return JSON.parse(new TextDecoder().decode(plainBuf)); });
+    enc.__pw = password; enc.__p = p; p.catch(function(){ enc.__p = null; });
+    return p;
+  }
+  // once the password is known to be right, open the other files at the same time instead of one after another
+  function prefetchAll(password){
+    [CUST_P, HELP_P, CAL_P, DRAFTS_P, MKT_P, WF_P].forEach(function(pr){ if(pr) pr.then(function(enc){ if(enc) decryptWith(password, enc).catch(function(){}); }); });
   }
   function tryUnlock(){
     var val = document.getElementById("pw-input").value;
     if(!ENCRYPTED){ document.getElementById("pw-err").textContent = "Still loading, try again in a second."; return; }
     var manual = !AUTO_UNLOCK, SYNC_P = null, STATE0 = null, pwOk = false;
     decryptWith(val, ENCRYPTED).then(function(json){
-      pwOk = true; PW = val; sessSet(val);
+      pwOk = true; PW = val; sessSet(val); prefetchAll(val);
       // The team's shared storage can take a few seconds to answer:
       // show the Hub straight away from this device's copy and load the team's changes in the background.
       SYNC_WAIT = true;
@@ -1360,7 +1392,6 @@
     }).then(function(json){
       RAW_P = json.concat(mergeCustom("partner", loadCustom())); ALL = RAW_P;
       buildFilterOptions();
-      render();
       // never open with an empty customer list because the download failed: fetch again, and if it still
       // fails, the retry below opens the Hub again a moment later (you stay signed in)
       CUST_P = again(CUST_P, "customers.enc.json").then(function(j){ ENCRYPTED_CUST = j; return j; });
@@ -2802,7 +2833,7 @@
   function showView(name){
     if(VIEWS.indexOf(name) < 0) name = "dashboard";
     if(!NAV_POP && name !== currentView){ try{ history.pushState({ hkView:name }, "", "#"+name); }catch(e){} }
-    else { try{ history.replaceState({ hkView:name }, "", "#"+name); }catch(e){} }
+    else if(location.hash !== "#"+name || !(history.state && history.state.hkView === name)){ try{ history.replaceState({ hkView:name }, "", "#"+name); }catch(e){} }
     currentView = name;
     VIEWS.forEach(function(v){
       document.getElementById("view-"+v).style.display = (v===name) ? "block" : "none";
@@ -5643,6 +5674,8 @@
   /* Bridge for the 3D Factory (factory/ in an iframe of this page): ask an agent, read their chat, open drafts for approval.
      Everything still goes through the Hub's own functions, so nothing is sent without someone approving it here. */
   window.HK_BRIDGE = {
+    /* the Factory reuses what the Hub has already opened, instead of downloading and unlocking it again */
+    data: function(){ return (RAW_P.length || RAW_C.length) ? { customers: RAW_C, partners: RAW_P, helpers: RAW_H, drafts: AI_DRAFTS } : null; },
     me: function(){ return myName(); },
     msgs: function(k){ return agMsgs(k).slice(-30); },
     busy: function(k){ return !!AG_BUSY[k]; },
