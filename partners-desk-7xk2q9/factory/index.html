@@ -38,7 +38,7 @@ button,select,input{font:inherit;color:inherit}
 .wtag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;background:rgba(12,19,22,.82);border:1px solid #ffffff22;border-radius:8px;padding:3px 8px 5px;font-size:12px;color:#e8efe9;white-space:nowrap;backdrop-filter:blur(3px)}
 .wtag span{color:#8fa5a3;margin-left:4px}.wtag i{display:block;height:4px;border-radius:3px;background:#26393f;margin-top:3px;overflow:hidden}.wtag u{display:block;height:100%}
 .wtag.dim{opacity:.35}.wtag.selt{border-color:#e2b75a;pointer-events:none}
-.whud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;z-index:3;pointer-events:none}
+.whud{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;padding:8px 10px;background:#0e171b;border-bottom:1px solid #ffffff14}
 .wgrp{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto}.whud .btn{background:rgba(20,32,36,.85);color:#e8efe9;border-color:#ffffff22;font-size:12px;padding:5px 8px}.whud .btn.on{background:var(--gold);color:#1b1408}
 .wmsg{color:#e8efe9;padding:40px;text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:10px;padding:8px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
@@ -87,7 +87,6 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .brand{display:flex;align-items:center;gap:10px}.brand .lg{background:#f7f1e3;border-radius:10px;padding:5px 9px;display:inline-flex;box-shadow:0 1px 0 #0002}.brand .lg img{height:26px;width:auto;display:block}
 .brand .bt{display:flex;flex-direction:column;line-height:1.15}
 .wlogo{position:absolute;left:12px;top:12px;z-index:3;background:rgba(247,241,227,.93);border-radius:12px;padding:6px 11px;pointer-events:none;box-shadow:0 4px 18px #0005}.wlogo img{height:24px;display:block}
-#world.cine .whud,#world.touring .whud{opacity:0;pointer-events:none;transition:opacity .4s}#world.cine .whud *,#world.touring .whud *{pointer-events:none}
 .wtag{border-radius:12px;box-shadow:0 4px 16px #0004}
 .wtag.bub{white-space:normal;max-width:240px;background:rgba(255,253,248,.96);color:#1f2a2c;border-color:#e2b75a66;font-size:12.5px;line-height:1.35;padding:7px 10px}
 .wtag.bub.guide{max-width:300px;border-color:#e2b75a;font-size:13.5px;padding:9px 12px}
@@ -102,9 +101,26 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wtour small{display:block;color:#8fa5a3;font-size:11px}.wtour b{display:block;font-size:15px;margin:2px 0 6px}
 .wtour .tdots{display:flex;gap:5px;justify-content:center;margin-bottom:8px}.wtour .tdots i{width:7px;height:7px;border-radius:50%;background:#ffffff33}.wtour .tdots i.d{background:#2bb3a8}.wtour .tdots i.c{background:#e2b75a;transform:scale(1.3)}
 .wtour .btn{margin:0 2px;border-radius:10px}
-.wpad{position:absolute;right:12px;top:12px;z-index:4;display:none;flex-direction:column;align-items:flex-end;gap:6px}#world.roaming .wpad{display:flex}
-.wpad .wroamtip{background:rgba(14,22,26,.85);color:#e8efe9;border-radius:10px;padding:4px 9px;font-size:11.5px}
-.wpad .btn{width:38px;height:34px;margin:2px;border-radius:10px;background:rgba(20,32,36,.85);color:#e8efe9;border-color:#ffffff22;padding:0;touch-action:none}
+.wpad{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}#world.roaming .wpad{display:block}
+.wroamtip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(14,22,26,.82);color:#e8efe9;border-radius:20px;padding:5px 12px;font-size:11.5px;white-space:nowrap;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}
+.wjoy{position:absolute;left:24px;bottom:24px;width:136px;height:136px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;
+  background:radial-gradient(circle at 50% 50%,#20292d 0 50%,#151c1f 51% 64%,#0d1214 65% 100%);
+  box-shadow:inset 0 4px 12px #000c,inset 0 -2px 3px #ffffff10,0 8px 22px #0009,0 0 0 2px #ffffff1c,0 0 0 6px #0b1012aa}
+.wjoy i{position:absolute;width:0;height:0;border:6px solid transparent;opacity:.55}
+.wjoy i.u{left:50%;top:9px;margin-left:-6px;border-bottom:8px solid #cfd8dc;border-top:0}
+.wjoy i.d{left:50%;bottom:9px;margin-left:-6px;border-top:8px solid #cfd8dc;border-bottom:0}
+.wjoy i.l{top:50%;left:9px;margin-top:-6px;border-right:8px solid #cfd8dc;border-left:0}
+.wjoy i.r{top:50%;right:9px;margin-top:-6px;border-left:8px solid #cfd8dc;border-right:0}
+.wjknob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;will-change:transform;
+  background:radial-gradient(circle at 38% 30%,#5a666c,#2a3236 55%,#161b1d);box-shadow:0 8px 14px #000c,0 2px 0 #0008,inset 0 2px 2px #ffffff2a,inset 0 -4px 8px #000a;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.wjknob:after{content:"";position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 50% 62%,#262d30,#1a2023 70%);box-shadow:inset 0 3px 6px #000c,inset 0 -1px 1px #ffffff1a,0 0 0 1px #ffffff12}
+.wjoy.drag{cursor:grabbing}.wjoy.drag .wjknob{transition:none}.wjoy.drag{box-shadow:inset 0 4px 12px #000c,0 8px 22px #0009,0 0 0 2px #e2b75a88,0 0 0 6px #0b1012aa}
+.wjbtns{position:absolute;right:24px;bottom:24px;display:grid;grid-template-columns:repeat(2,54px);gap:12px;pointer-events:auto}
+.wjb{width:54px;height:54px;border-radius:50%;border:0;color:#e8efe9;font-size:20px;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 38% 30%,#4c575c,#252c2f 60%,#171c1e);box-shadow:0 6px 12px #000b,inset 0 2px 2px #ffffff26,inset 0 -3px 6px #0009}
+.wjb:active,.wjb.on{transform:translateY(2px);box-shadow:0 3px 6px #000b,inset 0 2px 6px #000a}
+.wjx{position:absolute;right:16px;top:12px;pointer-events:auto;width:36px;height:36px;font-size:15px}
+@media (max-width:640px){.wjoy{width:112px;height:112px;left:14px;bottom:14px}.wjknob{width:54px;height:54px;margin:-27px 0 0 -27px}.wjbtns{right:14px;bottom:14px;grid-template-columns:repeat(2,46px);gap:9px}.wjb{width:46px;height:46px;font-size:17px}}
 .wfind{background:rgba(20,32,36,.85);color:#e8efe9;border:1px solid #ffffff22;border-radius:8px;padding:5px 8px;font-size:12px;width:150px}
 .panel{width:min(440px,calc(100% - 32px));max-height:72vh;border-radius:18px}
 .chat{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;padding:6px 2px;margin:6px 0}
@@ -149,14 +165,14 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   <div class="stat" id="stats"></div>
   <div class="card" style="margin:12px 16px 0">
     <h2>Hayakkom Factory in 3D <span>drag to turn · right-drag or shift-drag to move · scroll or pinch to zoom · arrow keys or W A S D to walk · click a person, client or partner</span></h2>
+    <div class="whud">
+      <span class="wgrp"><button class="btn" data-tod="auto" title="Cairo time now">Cairo now</button><button class="btn" data-tod="morning">🌅 Morning</button><button class="btn" data-tod="midday">☀️ Midday</button><button class="btn" data-tod="sunset">🌇 Sunset</button><button class="btn" data-tod="night">🌙 Night</button></span>
+      <span class="wgrp"><button class="btn on" id="wtour" title="Noor walks you through the factory">🎬 Show me around</button><button class="btn" data-view="roam" title="Walk around with the arrow keys or W A S D">🚶 Free roam</button><button class="btn" id="wcine" title="Slow camera tour, hands-free">🎥 Cinema</button><button class="btn" id="wissue" title="Go to the next thing that needs you">⚠ Next issue</button><input class="wfind" id="wfind" list="wfindL" placeholder="🔎 Find a name…" aria-label="Find a client, partner or agent"><datalist id="wfindL"></datalist><button class="btn on" id="wlabels" title="Show or hide labels">🏷 Labels</button><button class="btn" id="wsound" title="Soft factory sound">🔇 Sound</button></span>
+      <span class="wgrp"><button class="btn" data-view="overview">Whole floor</button><button class="btn" data-view="line">The line</button><button class="btn" data-view="table">Egypt table</button><button class="btn" data-view="giza">Giza</button><button class="btn" data-view="airport">Airport</button><button class="btn" data-view="outside">Cairo outside</button><button class="btn" data-view="follow" title="Click a client first">Follow client</button><button class="btn" id="wshot" title="Save this 3D view as a picture">📸</button></span>
+    </div>
     <div id="world">
       <div class="wlogo"><img class="logoImg" src="/assets/logo.png" alt="Hayakkom"></div>
       <div id="wtags"></div>
-      <div class="whud">
-        <span class="wgrp"><button class="btn" data-tod="auto" title="Cairo time now">Cairo now</button><button class="btn" data-tod="morning">🌅 Morning</button><button class="btn" data-tod="midday">☀️ Midday</button><button class="btn" data-tod="sunset">🌇 Sunset</button><button class="btn" data-tod="night">🌙 Night</button></span>
-        <span class="wgrp"><button class="btn on" id="wtour" title="Noor walks you through the factory">🎬 Show me around</button><button class="btn" data-view="roam" title="Walk around with the arrow keys or W A S D">🚶 Free roam</button><button class="btn" id="wcine" title="Slow camera tour, hands-free">🎥 Cinema</button><button class="btn" id="wissue" title="Go to the next thing that needs you">⚠ Next issue</button><input class="wfind" id="wfind" list="wfindL" placeholder="🔎 Find a name…" aria-label="Find a client, partner or agent"><datalist id="wfindL"></datalist><button class="btn on" id="wlabels" title="Show or hide labels">🏷 Labels</button><button class="btn" id="wsound" title="Soft factory sound">🔇 Sound</button></span>
-        <span class="wgrp"><button class="btn" data-view="overview">Whole floor</button><button class="btn" data-view="line">The line</button><button class="btn" data-view="table">Egypt table</button><button class="btn" data-view="giza">Giza</button><button class="btn" data-view="airport">Airport</button><button class="btn" data-view="outside">Cairo outside</button><button class="btn" data-view="follow" title="Click a client first">Follow client</button><button class="btn" id="wshot" title="Save this 3D view as a picture">📸</button></span>
-      </div>
     </div>
   </div>
   <div class="grid">
@@ -335,8 +351,8 @@ function build(d){
       need:r.enquiry_type||ans(r,/need|service|الخدمة/i)||"", phase:(n*1.7)%6.28};
   }).filter(function(t){ return t.stage>=0; });
   var partners = parts.filter(function(p){ return !/low priority/i.test(p.status||""); }).map(function(p){
-    var cs = findCities(allText(p)), city = cs[0] || null;
-    return {r:p, name:p.name||"Partner", city:city, ll:city?CITIES[city]:null, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||"",
+    var cs = findCities(allText(p)), city = cs[0] || null, ex = exactLL(p);
+    return {r:p, name:p.name||"Partner", city:city, ll:ex || (city?CITIES[city]:null), exact:!!ex, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||"",
       onboard:/live|active|approved|signed|on ?board|contracted/i.test(p.status||""), ptype:ptype(p), closed:/declin|closed|reject|archiv|lost/i.test(p.status||"")};
   });
   var queues = {}; AGENTS.forEach(function(a){ queues[a.id] = []; });
@@ -415,9 +431,30 @@ function ptype(p){
   if(/hotel|resort|فندق/.test(s)) return "hotel";
   return "other";
 }
+/* exact place: coordinates or a Google Maps link on the partner's record (inside Egypt only) */
+function exactLL(r){
+  function ok(la, lo){ la = +la; lo = +lo; return la > 22 && la < 32 && lo > 24.5 && lo < 37 ? [lo, la] : null; }
+  var la = r.lat != null ? r.lat : r.latitude, lo = r.lng != null ? r.lng : (r.lon != null ? r.lon : r.longitude);
+  if(la != null && lo != null && ok(la, lo)) return ok(la, lo);
+  var t = allText(r) + " " + JSON.stringify([r.address, r.location, r.map, r.map_url, r.maps, r.google_maps, r.social, r.website]), m = /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/.exec(t) || /@(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/.exec(t) ||
+      /[?&](?:q|ll|query|center|destination)=(-?\d{1,2}\.\d{3,})(?:,|%2C)\s*(-?\d{1,3}\.\d{3,})/i.exec(t);
+  return m ? ok(m[1], m[2]) : null;
+}
+/* partners known only by city sit in a neat ring around it (8 per ring), never piled on top of each other */
+function layoutPartners(){
+  var by = {};
+  ((S.model && S.model.partners) || []).forEach(function(p){ p.slot = 0; p.slotN = 1; if(p.exact || !p.city || !partnerShown(p)) return; (by[p.city] = by[p.city] || []).push(p); });
+  Object.keys(by).forEach(function(c){ var L = by[c].sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }); L.forEach(function(p, k){ p.slot = k; p.slotN = L.length; }); });
+}
+function ringOff(p){
+  if(p.exact) return [0, 0];
+  var ring = Math.floor(p.slot/8), m = Math.min(8, p.slotN - ring*8), a = 2*Math.PI*(p.slot%8)/m - Math.PI/2 + ring*.39;
+  return [Math.cos(a)*(1 + ring*.8), Math.sin(a)*(1 + ring*.8)];
+}
 function statOk(p){ return S.pStat === "all" ? true : S.pStat === "built" ? p.onboard : S.pStat === "pending" ? (!p.onboard && !p.closed) : false; }
 function partnerShown(p){ return statOk(p) && (!S.pType || p.ptype === S.pType) && !(S.filter && S.filter !== p.agent); }
 function partnerFilters(){
+  layoutPartners();
   var P = (S.model && S.model.partners) || [];
   $("pStat").innerHTML = PSTATS.map(function(o){ var n = o[0] === "none" ? "" : " ("+P.filter(function(p){ return o[0]==="all" ? true : o[0]==="built" ? p.onboard : !p.onboard && !p.closed; }).length+")"; return '<option value="'+o[0]+'"'+(S.pStat===o[0]?" selected":"")+'>'+o[1]+n+'</option>'; }).join("");
   $("pType").innerHTML = PTYPES.map(function(o){ var n = P.filter(function(p){ return statOk(p) && (!o[0] || p.ptype === o[0]); }).length; return '<option value="'+o[0]+'"'+(S.pType===o[0]?" selected":"")+'>'+o[1]+' ('+n+')</option>'; }).join("");
@@ -466,9 +503,11 @@ function drawMap(){
     if(!partnerShown(p)) return;
     var c = cat(p.cat); legend[c[0]] = c[1];
     var xy;
-    if(p.ll){ xy = P(p.ll); var a = i*2.39, rr = 10 + (i%4)*4; xy = [xy[0]+Math.cos(a)*rr, xy[1]+Math.sin(a)*rr]; }
+    if(p.ll){ var c0 = P(p.ll), o = ringOff(p); xy = [c0[0]+o[0]*13, c0[1]+o[1]*13];
+      if(!p.exact) pl.push('<line x1="'+c0[0].toFixed(1)+'" y1="'+c0[1].toFixed(1)+'" x2="'+xy[0].toFixed(1)+'" y2="'+xy[1].toFixed(1)+'" stroke="var(--mute)" stroke-width=".7" opacity=".55"/>');
+      else pl.push('<circle cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="7" fill="none" stroke="#ef6b6b" stroke-width="1.2" opacity=".8"/>'); }
     else { xy = [40 + (unknown%10)*18, 770 - Math.floor(unknown/10)*18]; unknown++; }
-    pl.push('<g class="pt" data-p="'+i+'" style="cursor:pointer">'+building(xy, c[1], p.ll && CAM.on ? ({Hotel:24,Medical:20,Dental:16,Tourism:13,Transport:9}[c[0].split(" ")[0]]||11) : 0)+'<title>'+esc(who(p.name))+' — '+esc(p.cat)+(p.city?' — '+p.city:' — city not given yet')+'</title></g>');
+    pl.push('<g class="pt" data-p="'+i+'" style="cursor:pointer">'+building(xy, c[1], p.ll && CAM.on ? ({Hotel:24,Medical:20,Dental:16,Tourism:13,Transport:9}[c[0].split(" ")[0]]||11) : 0)+'<title>'+esc(who(p.name))+' — '+esc(p.cat)+(p.exact?' — exact location':p.city?' — '+p.city+' (city only)':' — city not given yet')+'</title></g>');
   });
   if(unknown) pl.push('<text x="32" y="'+(752-Math.floor((unknown-1)/10)*18)+'" fill="var(--mute)" font-size="11">Partners without a city yet ('+unknown+')</text>');
   $("partnersL").innerHTML = S.partners ? pl.join("") : "";
@@ -719,6 +758,7 @@ function showTraveller(t, i){
 function showPartner(p){
   var i = S.model.partners.indexOf(p); S.panelFor = "partner:"+i;
   panel('<h3>'+esc(who(p.name))+' <span class="chip '+(p.onboard?"on":"off")+'">'+(p.onboard?"On board":"Not on board yet")+'</span></h3><p style="margin:0;color:var(--mute)">'+esc(p.cat)+' · '+esc(p.city||"city not given yet")+' · '+esc(p.status)+' · handled by '+AG[p.agent].name+'</p>'+
+    '<p style="margin:4px 0 0;font-size:12px;color:var(--mute)">📍 '+(p.exact ? 'Exact location, from the map link on their record' : p.city ? 'Shown in '+esc(p.city)+' — city only. Add their Google Maps link to the record to pin the exact spot.' : 'No city yet — shown on the side wall until they send their address.')+'</p>'+
     issuesFor("partner", i)+
     (p.r.summary && !S.priv ? '<p>'+esc(p.r.summary)+'</p>' : '')+
     '<b>Actions to approve</b>'+approvals(p.r, p.drafts)+
@@ -796,7 +836,7 @@ function init3d(){
   if(S.w3d || !window.HK3D) return; S.w3d = 1;
   try{ HK3D.init({S:S, AGENTS:AGENTS, AG:AG, STAGES:STAGES, EGYPT:EGYPT, NILE:NILE, ROSETTA:ROSETTA, DAMIETTA:DAMIETTA, LAKE:LAKE, CITIES:CITIES,
     MINOR:{"Giza":1,"Sheikh Zayed":1,"6th October":1,"El Gouna":1,"Sahl Hasheesh":1,"Dahab":1}, cat:cat, who:who, esc:esc, inEgypt:inEgypt, CTX_BUDGET:CTX_BUDGET,
-    select:select, showAgent:showAgent, showPartner:showPartner, save:save, pshow:partnerShown}); }catch(e){ if(window.console) console.error(e); }
+    select:select, showAgent:showAgent, showPartner:showPartner, save:save, pshow:partnerShown, ringOff:ringOff}); }catch(e){ if(window.console) console.error(e); }
   if(!HK3D.ok) return;
   $("wtour").onclick = function(){ HK3D.tour(); };
   $("wcine").onclick = function(){ HK3D.setCine(!HK3D.cine); };
@@ -858,13 +898,15 @@ function demoData(){
       C("Traveller H","UK","Nile cruise","Contacted","Luxor and Aswan",null,null,[V("Traveller H","Which months are best for Aswan?"),Z("October to April is cooler. Shall I pass you to Rafiq for a plan?")])
     ],
     partners:[
-      {id:"dp1",name:"Demo Dental Clinic",category:"Dental clinic",status:"Live Partner",summary:"Dental clinic in New Cairo",thread:[{from:"Demo Dental Clinic <info@example.com>",date:iso(-1),subject:"Price list",text:"Please find our signed price list attached."}]},
+      {id:"dp1",name:"Demo Dental Clinic",category:"Dental clinic",status:"Live Partner",summary:"Dental clinic in New Cairo",map_url:"https://www.google.com/maps/@30.0300,31.4700,15z",thread:[{from:"Demo Dental Clinic <info@example.com>",date:iso(-1),subject:"Price list",text:"Please find our signed price list attached."}]},
       {id:"dp2",name:"Demo Eye Centre",category:"Medical",status:"In Discussion",summary:"Eye centre in Alexandria"},
       {id:"dp3",name:"Demo Red Sea Hotel",category:"Hotel / Resort",status:"Live Partner",summary:"Resort in Hurghada"},
       {id:"dp4",name:"Demo Nile Tours",category:"Tourism Company",status:"New Inquiry",summary:"Licensed tourism company in Luxor",thread:[{from:"Jisr (WhatsApp agent)",date:iso(0),subject:"WhatsApp",text:"Thanks for your interest. Please complete our partner form."}]},
       {id:"dp5",name:"Demo Sinai Transfers",category:"Transport",status:"Live Partner",summary:"Transfers in Sharm El Sheikh"},
       {id:"dp6",name:"Demo Hair Clinic",category:"Medical",status:"New Inquiry",summary:"Hair clinic in Giza"},
       {id:"dp7",name:"Demo Clinic Marketing Lead",category:"Marketing lead",status:"New Inquiry",summary:"Clinic in Cairo asking about marketing"},
+      {id:"dp9",name:"Demo Heart Hospital",category:"Hospital",status:"Live Partner",summary:"Cardiac hospital in Cairo"},
+      {id:"dp10",name:"Demo Skin Clinic",category:"Medical",status:"Live Partner",summary:"Dermatology clinic in Cairo"},
       {id:"dp8",name:"Demo Physio Centre",category:"Medical",status:"Live Partner",summary:"Physiotherapy centre, city not given"}
     ],
     helpers:[{id:"h1",name:"Applicant A",profession:"Interpreter / Translator",status:"New Applicant",thread:[{from:"Applicant A",date:iso(-1),subject:"Application",text:"I speak Arabic and English and would love to help families."}]}],

@@ -515,14 +515,31 @@ function palm(x, z, h){
   g.position.set(x, 0, z); scene.add(g);
 }
 function sphinx(x, z){
-  var st = mat(0xd2ad74, {r:.95}), g = new T.Group();
-  rbox(5, 3, 12, 1.2, st, 0, 1.5, 0, g);                                   /* body */
-  rbox(1.4, .9, 4.2, .4, st, -1.4, .45, 7, g); rbox(1.4, .9, 4.2, .4, st, 1.4, .45, 7, g); /* paws */
-  rbox(4, 4.2, 3, 1.1, st, 0, 3.2, 4.4, g);                                /* chest */
-  rbox(4.4, 3.6, 2.2, .9, mat(0xc9a46a, {r:.95}), 0, 5.6, 4.3, g);         /* headdress */
-  rbox(2.4, 2.8, 2.2, .8, st, 0, 5.7, 5.2, g);                             /* face */
-  rbox(.5, .7, .4, .2, st, 0, 5.4, 6.4, g);
-  g.position.set(x, 0, z); g.scale.setScalar(1.6); scene.add(g);
+  /* a lion lying down, paws stretched out, a pharaoh's head with the striped nemes headdress, on a bedrock plinth */
+  var st = mat(0xcfa36b, {r:.92}), st2 = mat(0xbf9259, {r:.95}), rock = mat(0xa98052, {r:1}), dark = mat(0x6b4a2c, {r:1}),
+      nem = canvasTex(64, 64, function(c, w, h){ c.fillStyle = "#c9a066"; c.fillRect(0,0,w,h); c.fillStyle = "#a57c48"; for(var y=0;y<h;y+=10) c.fillRect(0,y,w,4); }),
+      nm = new T.MeshStandardMaterial({map:nem, roughness:.92}), g = new T.Group();
+  rbox(8.5, .9, 19, .3, rock, 0, .45, 0, g);                                      /* bedrock plinth */
+  rbox(4.6, 2.9, 9.5, 1.4, st, 0, 2.3, -1.6, g);                                  /* back and belly */
+  rbox(5.0, 2.5, 3.8, 1.2, st, 0, 2.05, -5.4, g);                                 /* hind quarters */
+  rbox(1.3, 1.0, 3.2, .5, st2, -2.45, 1.4, -4.6, g); rbox(1.3, 1.0, 3.2, .5, st2, 2.45, 1.4, -4.6, g); /* folded hind legs */
+  var tail = rbox(.45, .45, 4.6, .22, st2, 2.7, 1.15, -2.2, g); tail.rotation.y = .08;  /* tail along the right side */
+  rbox(4.4, 3.8, 3.0, 1.5, st, 0, 2.85, 3.0, g);                                  /* chest and shoulders */
+  rbox(1.35, 1.15, 5.2, .55, st, -1.55, 1.48, 6.0, g); rbox(1.35, 1.15, 5.2, .55, st, 1.55, 1.48, 6.0, g); /* front legs */
+  [-1.55, 1.55].forEach(function(px){ rbox(1.55, .8, 1.3, .38, st2, px, 1.3, 8.9, g); for(var k=-1;k<=1;k++) rbox(.05, .4, .12, .02, dark, px+k*.38, 1.3, 9.53, g, false); }); /* paws and toes */
+  rbox(2.5, 1.7, 2.0, .7, st, 0, 4.9, 3.6, g);                                    /* neck */
+  rbox(3.0, 2.4, 2.5, 1.0, nm, 0, 6.6, 3.55, g);                                  /* nemes over the head */
+  [-1, 1].forEach(function(sd){ var lp = rbox(.55, 2.5, 1.35, .22, nm, sd*1.2, 5.25, 4.5, g); lp.rotation.z = sd*.1; }); /* lappets falling to the chest */
+  rbox(1.9, 2.3, 1.7, .6, st, 0, 6.0, 4.55, g);                                   /* face */
+  rbox(2.05, .32, .5, .14, st2, 0, 7.05, 5.2, g);                                 /* headband */
+  rbox(.24, .5, .24, .1, st2, 0, 7.4, 5.35, g);                                   /* cobra on the brow */
+  rbox(1.5, .14, .2, .06, dark, 0, 6.6, 5.42, g, false);                          /* brow */
+  [-.42, .42].forEach(function(ex){ rbox(.42, .16, .12, .05, dark, ex, 6.35, 5.43, g, false); }); /* eyes */
+  rbox(.38, .62, .42, .14, st2, 0, 5.95, 5.48, g);                                /* nose */
+  rbox(.8, .09, .1, .04, dark, 0, 5.45, 5.42, g, false);                          /* mouth */
+  [-1, 1].forEach(function(sd){ rbox(.22, .55, .4, .1, st2, sd*1.02, 6.15, 4.5, g); }); /* ears */
+  rbox(.5, .9, .4, .2, st2, 0, 4.6, 5.3, g);                                      /* chin */
+  g.position.set(x, 0, z); g.rotation.y = .35; g.scale.setScalar(1.55); scene.add(g);
 }
 
 /* ---------------- the duty manager walks the floor, and walks over when you ask an agent something ---------------- */
@@ -584,12 +601,15 @@ function update(){
   var M = S.model; if(!M) return;
   clearDyn();
   var onM = mat(0x3fae6a, {r:.4}), offM = mat(0x8a6a48, {r:.5}), roofOn = mat(0x2e8b57, {r:.4}), roofOff = mat(0x6e5236, {r:.5}), winM = mat(0xdff4ff, {r:.1, e:0x9fd3ff, ei:.25}), wallN = 0;
+  var leadM = new T.LineBasicMaterial({color:0xe8efe9, transparent:true, opacity:.45}), pinM = new T.MeshBasicMaterial({color:0xef6b6b, side:T.DoubleSide});
   /* partners: small buildings (green = on board, brown = not yet) with their name */
   M.partners.forEach(function(p, i){
     if(!F.pshow(p)) return;
     var c = F.cat(p.cat), key = c[0].split(" ")[0], clinic = key === "Dental" || key === "Medical", h = clinic ? .38 : key === "Hotel" ? .7 : .45;
     var g = new T.Group(), pos, onWall = !p.ll;
-    if(!onWall){ var v = Tll(p.ll), a = i*2.39, rr = .35 + (i%5)*.22; pos = new T.Vector3(v.x+Math.cos(a)*rr, v.y, v.z+Math.sin(a)*rr); }
+    if(!onWall){ var v = Tll(p.ll), o = F.ringOff(p); pos = new T.Vector3(v.x+o[0]*.55, v.y, v.z+o[1]*.55);
+      if(!p.exact){ var ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(v.x, v.y+.02, v.z), new T.Vector3(pos.x, pos.y+.02, pos.z)]), leadM); dyn.add(ln); }
+      else { var pin = new T.Mesh(new T.RingGeometry(.26, .32, 32), pinM); pin.rotation.x = -Math.PI/2; pin.position.set(pos.x, pos.y+.02, pos.z); dyn.add(pin); } }
     else { pos = new T.Vector3(ST.jisr.x-3.95, 3.5-Math.floor(wallN/8)*.75, ST.jisr.z-1.6+(wallN%8)*.65); wallN++; g.rotation.z = -Math.PI/2; }
     rbox(.42, h, .42, .08, p.onboard ? onM : offM, 0, h/2, 0, g);
     rbox(.48, .08, .48, .04, p.onboard ? roofOn : roofOff, 0, h+.04, 0, g);
@@ -597,7 +617,7 @@ function update(){
     if(clinic){ var cr = mat(0xffffff, {e:0xffffff, ei:.4}); rbox(.14, .04, .02, .01, cr, 0, h+.18, 0, g, false); rbox(.04, .14, .02, .01, cr, 0, h+.18, 0, g, false); }
     g.position.copy(pos); dyn.add(g);
     g.userData.pick = {kind:"partner", i:i}; pickables.push(g);
-    var lab = sprite((CAT_ICON[key]||"🏢")+" "+String(F.who(p.name)).slice(0, 26), p.onboard ? "#bff2cf" : "#f1dcc0", .42, "rgba(12,19,22,.78)");
+    var lab = sprite((p.exact ? "📍 " : "")+(CAT_ICON[key]||"🏢")+" "+String(F.who(p.name)).slice(0, 26), p.onboard ? "#bff2cf" : "#f1dcc0", .42, "rgba(12,19,22,.78)");
     if(onWall) lab.position.set(pos.x+.45, pos.y, pos.z); else lab.position.set(pos.x, pos.y + h + .45, pos.z);
     dyn.add(lab);
     partnerObjs.push({p:p, i:i, g:g, lab:lab, pos:onWall ? pos.clone().add(new T.Vector3(.3, 0, 0)) : pos.clone().add(new T.Vector3(0, h, 0))});
@@ -680,16 +700,16 @@ function refreshScreens(all){
 }
 
 /* ---------------- HTML tags: agent name cards, attention labels, speech bubbles ---------------- */
-var tagEls = {}, usedTags = {};
-function put(key, pos, html, cls, click){
+var tagEls = {}, usedTags = {}, placed = [];
+function put(key, pos, html, cls, click, prio){
   var el = tagEls[key];
   if(!el){ el = tagEls[key] = document.createElement("div"); tagsEl.appendChild(el); }
   var cn = "wtag " + (cls||""); if(el.className !== cn) el.className = cn; el.onclick = click || null;
-  if(el._h !== html){ el.innerHTML = html; el._h = html; }
+  if(el._h !== html){ el.innerHTML = html; el._h = html; el._w = 0; }
   var v = pos.clone().project(camera), w = host.clientWidth, h = host.clientHeight;
   var vis = v.z < 1 && v.x > -1.05 && v.x < 1.05 && v.y > -1.05 && v.y < 1.1;
   el.style.display = vis ? "block" : "none";
-  if(vis){ el.style.transform = "translate(-50%,-100%) translate("+((v.x+1)/2*w).toFixed(0)+"px,"+((1-v.y)/2*h).toFixed(0)+"px)"; el.style.zIndex = String(1000 - Math.round(v.z*900)); }
+  if(vis){ var sx = (v.x+1)/2*w, sy = (1-v.y)/2*h; el.style.transform = "translate(-50%,-100%) translate("+sx.toFixed(0)+"px,"+sy.toFixed(0)+"px)"; el.style.zIndex = String(1000 - Math.round(v.z*900)); placed.push({el:el, x:sx, y:sy, p:prio||0, z:v.z}); }
   usedTags[key] = 1;
 }
 function attnPos(a){
@@ -699,34 +719,47 @@ function attnPos(a){
   return null;
 }
 function openAttn(a){ if(a.kind === "agent") F.showAgent(a.id); else if(a.kind === "trav") F.select(a.i, true); else F.showPartner(S.model.partners[a.i]); }
+/* keep the screen calm: when labels overlap, show only the most important one */
+function declutter(){
+  placed.sort(function(a, b){ return b.p - a.p || a.z - b.z; });
+  var kept = [];
+  placed.forEach(function(t){
+    var el = t.el; if(!el._w){ el._w = el.offsetWidth; el._hh = el.offsetHeight; }
+    var r = {l:t.x - el._w/2 - 3, r:t.x + el._w/2 + 3, t:t.y - el._hh - 3, b:t.y + 3};
+    var hit = kept.some(function(k){ return r.l < k.r && r.r > k.l && r.t < k.b && r.b > k.t; });
+    if(hit && t.p < 9) el.style.display = "none"; else kept.push(r);
+  });
+  placed = [];
+}
 function tags(now){
-  usedTags = {};
+  usedTags = {}; placed = [];
   F.AGENTS.forEach(function(a){
     var p = people[a.id]; if(!p) return;
     var ctx = p.userData.ctx || 0, cc = ctx < .6 ? "#58c27d" : ctx < .85 ? "#e2b75a" : "#ef6b6b", top = p.position.clone().add(new T.Vector3(0, 2.25*p.scale.x, 0));
     var b = bubbles[a.id];
-    if(thinking[a.id]) put("b_"+a.id, top.clone().add(new T.Vector3(0, 1.0, 0)), '<span class="typing"><i></i><i></i><i></i></span>', "bub", function(){ F.showAgent(a.id); });
-    else if(b && b.until > now) put("b_"+a.id, top.clone().add(new T.Vector3(0, 1.0, 0)), F.esc(b.text.length > 150 ? b.text.slice(0, 150)+"…" : b.text), "bub", function(){ F.showAgent(a.id); });
-    if(W.labels) put("a_"+a.id, top.clone().add(new T.Vector3(0, .25, 0)), '<b style="color:'+a.color+'">'+a.name+'</b> <span>'+(p.userData.n||0)+' open · 💬</span><i><u style="width:'+Math.max(4, ctx*100).toFixed(0)+'%;background:'+cc+'"></u></i>', S.filter && S.filter !== a.id ? "dim" : "", function(){ F.showAgent(a.id); });
+    if(thinking[a.id]) put("b_"+a.id, top.clone().add(new T.Vector3(0, 1.6, 0)), '<span class="typing"><i></i><i></i><i></i></span>', "bub", function(){ F.showAgent(a.id); }, 9);
+    else if(b && b.until > now) put("b_"+a.id, top.clone().add(new T.Vector3(0, 1.6, 0)), F.esc(b.text.length > 150 ? b.text.slice(0, 150)+"…" : b.text), "bub", function(){ F.showAgent(a.id); }, 9);
+    if(W.labels) put("a_"+a.id, top.clone().add(new T.Vector3(0, .7, 0)), '<b style="color:'+a.color+'">'+a.name+'</b> <span>'+(p.userData.n||0)+' open · 💬</span><i><u style="width:'+Math.max(4, ctx*100).toFixed(0)+'%;background:'+cc+'"></u></i>', S.filter && S.filter !== a.id ? "dim" : "", function(){ F.showAgent(a.id); }, 5);
   });
   if(GUIDE.p){
     var gt = GUIDE.p.position.clone().add(new T.Vector3(0, 2.3, 0)), gs = GUIDE.stop >= 0 && GUIDE.arrived ? TOUR[GUIDE.stop].say[GUIDE.line] : "";
-    if(gs) put("g_say", gt.clone().add(new T.Vector3(0, .95, 0)), F.esc(gs), "bub guide", function(){ nextLine(); });
-    put("g_name", gt.clone().add(new T.Vector3(0, .2, 0)), GUIDE.stop >= 0 ? '<b style="color:#e2b75a">Noor</b> <span>your guide</span>' : '<b style="color:#e2b75a">Noor</b> <span>· 👋 click me for a tour</span>', "", function(){ if(GUIDE.stop >= 0) nextLine(); else W.tour(); });
+    if(gs) put("g_say", gt.clone().add(new T.Vector3(0, 1.5, 0)), F.esc(gs), "bub guide", function(){ nextLine(); }, 10);
+    put("g_name", gt.clone().add(new T.Vector3(0, .6, 0)), GUIDE.stop >= 0 ? '<b style="color:#e2b75a">Noor</b> <span>your guide</span>' : '<b style="color:#e2b75a">Noor</b> <span>· 👋 click me for a tour</span>', "", function(){ if(GUIDE.stop >= 0) nextLine(); else W.tour(); }, 7);
   }
   if(S.sel != null){
     var o = clientObjs.filter(function(c){ return c.i === S.sel; })[0];
-    if(o && o.pos) put("sel", o.pos.clone().add(new T.Vector3(0, o.h+.2, 0)), '<b>'+F.esc(F.who(o.t.name))+'</b> <span>'+F.esc(F.STAGES[o.t.stage])+'</span>', "selt");
+    if(o && o.pos) put("sel", o.pos.clone().add(new T.Vector3(0, o.h+.2, 0)), '<b>'+F.esc(F.who(o.t.name))+'</b> <span>'+F.esc(F.STAGES[o.t.stage])+'</span>', "selt", null, 9);
   }
   if(W.labels){
     var A = (S.model && S.model.attn) || [];
-    A.slice(0, 18).forEach(function(a, k){
+    A.slice(0, 10).forEach(function(a, k){
       if(S.sel != null && a.kind === "trav" && a.i === S.sel) return;
       var pos = attnPos(a); if(!pos) return;
-      put("t_"+a.kind+"_"+(a.i!=null?a.i:a.id), pos, '<em class="lv"></em>'+F.esc(a.text), "attn "+a.lvl, function(){ openAttn(a); });
+      put("t_"+a.kind+"_"+(a.i!=null?a.i:a.id), pos.add(new T.Vector3(0, .5, 0)), '<em class="lv"></em>'+F.esc(a.text), "attn "+a.lvl, function(){ openAttn(a); }, a.lvl === "red" ? 6 : a.lvl === "amber" ? 4 : 3);
     });
   }
   Object.keys(tagEls).forEach(function(k){ if(!usedTags[k]) tagEls[k].style.display = "none"; });
+  declutter();
   /* partner names fade in as you come closer */
   partnerObjs.forEach(function(q){ var d = camera.position.distanceTo(q.pos), op = W.labels ? Math.max(0, Math.min(1, (30 - d)/10)) : 0; q.lab.material.opacity = op; q.lab.visible = op > .02; });
 }
@@ -796,7 +829,7 @@ function cairoHour(){ try{ return +new Intl.DateTimeFormat("en-GB", {hour:"numer
 function autoTod(){ var h = cairoHour(); return h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16 ? "midday" : h >= 16 && h < 19 ? "sunset" : "night"; }
 function setTod(k){
   todFrom = todCur ? Object.assign({}, todCur) : null; tod = k; todT = todFrom ? 0 : 1;
-  var bs = host.querySelectorAll("[data-tod]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-tod") === (W.todAuto ? "auto" : k));
+  var bs = document.querySelectorAll(".whud [data-tod]"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-tod") === (W.todAuto ? "auto" : k));
   if(todT === 1) applyTod(TOD[k]);
 }
 function lerpTod(a, b, f){
@@ -915,17 +948,31 @@ function guideTick(t, dt){
 }
 
 /* ---------------- free roam: walk around with the keyboard or the on-screen pad ---------------- */
-var KEYS = {}, hover = false, padEl = null;
+var KEYS = {}, JOY = {x:0, y:0}, hover = false, padEl = null;
 function setRoam(on){
   W.roam = on; host.classList.toggle("roaming", on);
   if(on && !padEl){
     padEl = document.createElement("div"); padEl.className = "wpad";
-    padEl.innerHTML = '<span class="wroamtip">Free roam · drag to look · W A S D or arrows to move · Q / E to turn</span><div><button class="btn" data-k="turnL">⟲</button><button class="btn" data-k="fwd">▲</button><button class="btn" data-k="turnR">⟳</button><br><button class="btn" data-k="left">◀</button><button class="btn" data-k="back">▼</button><button class="btn" data-k="right">▶</button><button class="btn" data-k="x" title="Stop free roam">✕</button></div>';
+    padEl.innerHTML = '<span class="wroamtip">Free roam · move with the joystick or W A S D · drag the view to look around</span>'+
+      '<div class="wjoy" title="Push the stick to walk"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div class="wjknob"></div></div>'+
+      '<div class="wjbtns"><button class="wjb" data-k="turnL" title="Turn left">⟲</button><button class="wjb" data-k="turnR" title="Turn right">⟳</button><button class="wjb" data-k="in" title="Closer">＋</button><button class="wjb" data-k="out" title="Further">－</button></div>'+
+      '<button class="wjb wjx" data-k="x" title="Stop free roam">✕</button>';
     host.appendChild(padEl);
-    padEl.addEventListener("pointerdown", function(e){ var b = e.target.closest("[data-k]"); if(!b) return; e.preventDefault(); var k = b.getAttribute("data-k"); if(k === "x"){ setRoam(false); return; } KEYS[k] = 1; b.setPointerCapture && b.setPointerCapture(e.pointerId); });
-    var up = function(e){ var b = e.target.closest && e.target.closest("[data-k]"); if(b) KEYS[b.getAttribute("data-k")] = 0; };
-    padEl.addEventListener("pointerup", up); padEl.addEventListener("pointercancel", up); padEl.addEventListener("pointerleave", function(){ KEYS = {}; });
+    var joy = padEl.querySelector(".wjoy"), knob = padEl.querySelector(".wjknob"), jid = null;
+    var jmove = function(e){
+      var r = joy.getBoundingClientRect(), R = r.width*.34, dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2), d = Math.hypot(dx, dy);
+      if(d > R){ dx *= R/d; dy *= R/d; }
+      knob.style.transform = "translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px)"; JOY.x = dx/R; JOY.y = dy/R;
+    };
+    var jend = function(){ jid = null; JOY.x = JOY.y = 0; knob.style.transform = ""; joy.classList.remove("drag"); };
+    joy.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); jid = e.pointerId; joy.setPointerCapture(e.pointerId); joy.classList.add("drag"); jmove(e); });
+    joy.addEventListener("pointermove", function(e){ if(jid === e.pointerId) jmove(e); });
+    joy.addEventListener("pointerup", jend); joy.addEventListener("pointercancel", jend);
+    padEl.addEventListener("pointerdown", function(e){ var b = e.target.closest("[data-k]"); if(!b) return; e.preventDefault(); e.stopPropagation(); var k = b.getAttribute("data-k"); if(k === "x"){ setRoam(false); return; } KEYS[k] = 1; b.classList.add("on"); b.setPointerCapture && b.setPointerCapture(e.pointerId); });
+    var up = function(e){ var b = e.target.closest && e.target.closest("[data-k]"); if(b){ KEYS[b.getAttribute("data-k")] = 0; b.classList.remove("on"); } };
+    padEl.addEventListener("pointerup", up); padEl.addEventListener("pointercancel", up);
   }
+  if(!on){ JOY.x = JOY.y = 0; }
   if(on){ orbit.goal = {tx:36, ty:1.8, tz:6.2, r:11, th:near(orbit.th, 1.45), ph:1.25}; orbit.follow = false; }
 }
 W.setRoam = setRoam;
@@ -935,7 +982,9 @@ window.addEventListener("keydown", function(e){ var k = KEYMAP[e.code]; if(!k ||
 window.addEventListener("keyup", function(e){ var k = KEYMAP[e.code]; if(k) KEYS[k] = 0; if(e.code === "Escape"){ if(W.cine) W.setCine(false); if(GUIDE.stop >= 0) endTour(false); } });
 window.addEventListener("blur", function(){ KEYS = {}; });
 function roamTick(dt){
-  var f = (KEYS.fwd?1:0) - (KEYS.back?1:0), s = (KEYS.right?1:0) - (KEYS.left?1:0), tr = (KEYS.turnR?1:0) - (KEYS.turnL?1:0), z = (KEYS.out?1:0) - (KEYS["in"]?1:0);
+  var jm = Math.hypot(JOY.x, JOY.y) > .12 ? 1 : 0;
+  var f = (KEYS.fwd?1:0) - (KEYS.back?1:0) - JOY.y*jm, s = (KEYS.right?1:0) - (KEYS.left?1:0) + JOY.x*jm, tr = (KEYS.turnR?1:0) - (KEYS.turnL?1:0), z = (KEYS.out?1:0) - (KEYS["in"]?1:0);
+  f = Math.max(-1, Math.min(1, f)); s = Math.max(-1, Math.min(1, s));
   if(!f && !s && !tr && !z) return;
   orbit.goal = null; orbit.follow = false; GUIDE.userT = performance.now();
   var sp = (6 + orbit.r*.35)*dt, fx = -Math.sin(orbit.th), fz = -Math.cos(orbit.th);
@@ -1018,8 +1067,8 @@ W.init = function(api){
   resize(); if(window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener("resize", resize);
   host.addEventListener("pointerenter", function(){ hover = true; }); host.addEventListener("pointerleave", function(){ hover = false; });
   if(window.IntersectionObserver) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(host);
-  var bs = host.querySelectorAll("[data-tod]"); for(var i=0;i<bs.length;i++) bs[i].onclick = function(){ var k = this.getAttribute("data-tod"); W.todAuto = k === "auto"; setTod(W.todAuto ? autoTod() : k); };
-  var vs = host.querySelectorAll("[data-view]"); for(var j=0;j<vs.length;j++) vs[j].onclick = function(){ goView(this.getAttribute("data-view")); };
+  var bs = document.querySelectorAll(".whud [data-tod]"); for(var i=0;i<bs.length;i++) bs[i].onclick = function(){ var k = this.getAttribute("data-tod"); W.todAuto = k === "auto"; setTod(W.todAuto ? autoTod() : k); };
+  var vs = document.querySelectorAll(".whud [data-view]"); for(var j=0;j<vs.length;j++) vs[j].onclick = function(){ goView(this.getAttribute("data-view")); };
   if(W.labels == null) W.labels = true;
   W.todAuto = true; setTod(autoTod());
   update(); applyCam();
