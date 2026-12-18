@@ -137,7 +137,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <select class="btn" id="speed" title="Animation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
     <select class="btn" id="agentFilter" title="Show one agent"></select>
     <button class="btn on" id="tRoutes">Routes</button>
-    <button class="btn on" id="tPartners">Partners</button>
+    <select class="btn" id="pStat" title="Which partners to show"></select>
+    <select class="btn" id="pType" title="Which kind of partner to show"></select>
     <button class="btn" id="tPrivate" title="Show initials only, for screen sharing">Privacy</button>
     <button class="btn on" id="t3d" title="3D map: drag the map to turn it">3D</button>
     <button class="btn" id="theme" title="Light or dark">◐ Theme</button>
@@ -226,7 +227,7 @@ var COUNTRIES = [
 ];
 
 /* ---------- state ---------- */
-var S = { data:null, demo:false, playing:true, speed:1, routes:true, partners:true, priv:false, filter:"", sel:null, t:0, feedI:0, embed:window.HK_EMBED||null };
+var S = { data:null, demo:false, playing:true, speed:1, routes:true, partners:true, pStat:"built", pType:"", priv:false, filter:"", sel:null, t:0, feedI:0, embed:window.HK_EMBED||null };
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); };
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -336,7 +337,7 @@ function build(d){
   var partners = parts.filter(function(p){ return !/low priority/i.test(p.status||""); }).map(function(p){
     var cs = findCities(allText(p)), city = cs[0] || null;
     return {r:p, name:p.name||"Partner", city:city, ll:city?CITIES[city]:null, cat:String(p.category||"Partner"), agent:agentFor(p,"partner"), status:p.status||"",
-      onboard:/live|active|approved|signed|on ?board|contracted/i.test(p.status||"")};
+      onboard:/live|active|approved|signed|on ?board|contracted/i.test(p.status||""), ptype:ptype(p), closed:/declin|closed|reject|archiv|lost/i.test(p.status||"")};
   });
   var queues = {}; AGENTS.forEach(function(a){ queues[a.id] = []; });
   travellers.forEach(function(t){ if(t.stage<5) queues[t.agent].push({label:who(t.name)+" — "+(t.need||STAGES[t.stage]), len:threadLen(t.r)}); });
@@ -401,6 +402,27 @@ var EGYPT = [[25,31.6],[27.3,31.4],[29,30.9],[29.9,31.2],[30.4,31.5],[31,31.6],[
 var NILE = [[31.3,22.2],[31.9,22.9],[32.9,24.09],[32.64,25.69],[32.72,26.16],[31.18,27.18],[30.75,28.1],[31.1,29.07],[31.24,30.04]];
 var ROSETTA = [[31.24,30.04],[30.9,30.6],[30.4,31.45]], DAMIETTA = [[31.24,30.04],[31.4,30.7],[31.8,31.45]];
 var LAKE = [[32.88,23.95],[32.72,23.45],[32.4,23.0],[31.9,22.55],[31.35,22.05],[31.55,22.0],[32.1,22.4],[32.62,22.9],[32.98,23.5]];
+/* partner type and status filters (the two dropdowns in the top bar) */
+var PTYPES = [["","All types"],["hospital","🏥 Hospitals"],["clinic","🩺 Clinics & dental"],["hotel","🏨 Hotels & resorts"],["tourism","🧭 Tourism companies"],["transport","🚐 Transport"],["other","Other"]];
+var PSTATS = [["built","✅ Partnership built"],["pending","⏳ Partnership pending"],["all","All partners"],["none","Hide partners"]];
+function ptype(p){
+  var c = String(p.category||"").toLowerCase(), s = c+" "+String(p.name||"").toLowerCase();
+  if(/hospital|مستشفى/.test(s)) return "hospital";
+  if(/hotel|resort|stay|فندق/.test(c)) return "hotel";
+  if(/tour|travel|cruise|سياح/.test(c)) return "tourism";
+  if(/transport|car|limo|transfer/.test(c)) return "transport";
+  if(/dental|dent|clinic|centre|center|medical|physio|lab|derm|eye|ivf|عيادة|مركز|طب/.test(s)) return "clinic";
+  if(/hotel|resort|فندق/.test(s)) return "hotel";
+  return "other";
+}
+function statOk(p){ return S.pStat === "all" ? true : S.pStat === "built" ? p.onboard : S.pStat === "pending" ? (!p.onboard && !p.closed) : false; }
+function partnerShown(p){ return statOk(p) && (!S.pType || p.ptype === S.pType) && !(S.filter && S.filter !== p.agent); }
+function partnerFilters(){
+  var P = (S.model && S.model.partners) || [];
+  $("pStat").innerHTML = PSTATS.map(function(o){ var n = o[0] === "none" ? "" : " ("+P.filter(function(p){ return o[0]==="all" ? true : o[0]==="built" ? p.onboard : !p.onboard && !p.closed; }).length+")"; return '<option value="'+o[0]+'"'+(S.pStat===o[0]?" selected":"")+'>'+o[1]+n+'</option>'; }).join("");
+  $("pType").innerHTML = PTYPES.map(function(o){ var n = P.filter(function(p){ return statOk(p) && (!o[0] || p.ptype === o[0]); }).length; return '<option value="'+o[0]+'"'+(S.pType===o[0]?" selected":"")+'>'+o[1]+' ('+n+')</option>'; }).join("");
+  $("pType").disabled = S.pStat === "none";
+}
 function cat(c){
   c = c.toLowerCase();
   if(/dental|dent/.test(c)) return ["Dental","#38c6d9"];
@@ -441,8 +463,8 @@ function drawMap(){
   $("map").innerHTML = h.join("");
   var pl = [], unknown = 0, legend = {};
   M.partners.forEach(function(p, i){
+    if(!partnerShown(p)) return;
     var c = cat(p.cat); legend[c[0]] = c[1];
-    if(S.filter && S.filter!==p.agent) return;
     var xy;
     if(p.ll){ xy = P(p.ll); var a = i*2.39, rr = 10 + (i%4)*4; xy = [xy[0]+Math.cos(a)*rr, xy[1]+Math.sin(a)*rr]; }
     else { xy = [40 + (unknown%10)*18, 770 - Math.floor(unknown/10)*18]; unknown++; }
@@ -514,7 +536,7 @@ function drawTravellers(){
       '<title>'+esc(who(t.name))+' — '+esc(t.country.name)+' — '+STAGES[t.stage]+'</title></g>');
   });
   $("routes").innerHTML = rt.join(""); $("travL").innerHTML = tv.join("");
-  $("mapNote").textContent = M.travellers.length + " travellers · " + M.partners.length + " partners";
+  $("mapNote").textContent = M.travellers.length + " travellers · " + M.partners.filter(partnerShown).length + " partners shown";
 }
 function moveTravellers(){
   var gs = $("travL").children;
@@ -714,7 +736,9 @@ $("speed").onchange = function(){ S.speed = +this.value; };
 $("agentFilter").innerHTML = '<option value="">All agents</option>' + AGENTS.map(function(a){ return '<option value="'+a.id+'">'+a.name+' — '+a.role+'</option>'; }).join("");
 $("agentFilter").onchange = function(){ S.filter = $("agentFilter").value; $("feed").innerHTML = ""; S.feedI = 0; redraw(); pushFeed(); };
 function tog(id, key){ $(id).onclick = function(){ S[key] = !S[key]; this.classList.toggle("on", S[key]); redraw(); }; }
-tog("tRoutes","routes"); tog("tPartners","partners");
+tog("tRoutes","routes");
+$("pStat").onchange = function(){ S.pStat = this.value; redraw(); };
+$("pType").onchange = function(){ S.pType = this.value; redraw(); };
 $("t3d").onclick = function(){ CAM.on = !CAM.on; this.classList.toggle("on", CAM.on); drawMap(); drawTravellers(); };
 (function(){ /* drag the map to turn it (left/right) and tilt it (up/down) */
   var m = $("map"), drag = null, raf = 0;
@@ -767,12 +791,12 @@ function stats(){
     '<span>· Partners <b>'+c.parts+'</b></span><span>Applicants <b>'+c.helps+'</b></span><span>Drafts waiting for you <b>'+M.drafts+'</b></span>' +
     (window.HK_SAVED ? '<span>· Offline copy saved '+esc(new Date(window.HK_SAVED).toLocaleString())+'</span>' : '');
 }
-function redraw(){ drawMap(); drawTravellers(); drawFloor(); drawCards(); stats(); findList(); if(window.HK3D && HK3D.ok) HK3D.update(); }
+function redraw(){ partnerFilters(); drawMap(); drawTravellers(); drawFloor(); drawCards(); stats(); findList(); if(window.HK3D && HK3D.ok) HK3D.update(); }
 function init3d(){
   if(S.w3d || !window.HK3D) return; S.w3d = 1;
   try{ HK3D.init({S:S, AGENTS:AGENTS, AG:AG, STAGES:STAGES, EGYPT:EGYPT, NILE:NILE, ROSETTA:ROSETTA, DAMIETTA:DAMIETTA, LAKE:LAKE, CITIES:CITIES,
     MINOR:{"Giza":1,"Sheikh Zayed":1,"6th October":1,"El Gouna":1,"Sahl Hasheesh":1,"Dahab":1}, cat:cat, who:who, esc:esc, inEgypt:inEgypt, CTX_BUDGET:CTX_BUDGET,
-    select:select, showAgent:showAgent, showPartner:showPartner, save:save}); }catch(e){ if(window.console) console.error(e); }
+    select:select, showAgent:showAgent, showPartner:showPartner, save:save, pshow:partnerShown}); }catch(e){ if(window.console) console.error(e); }
   if(!HK3D.ok) return;
   $("wtour").onclick = function(){ HK3D.tour(); };
   $("wcine").onclick = function(){ HK3D.setCine(!HK3D.cine); };
@@ -787,7 +811,7 @@ function init3d(){
     var ti = -1; M.travellers.forEach(function(t, i){ if(ti < 0 && String(who(t.name)).toLowerCase().indexOf(v) >= 0) ti = i; });
     if(ti >= 0){ select(ti, true); this.value = ""; return; }
     var pi = -1; M.partners.forEach(function(p, i){ if(pi < 0 && String(who(p.name)).toLowerCase().indexOf(v) >= 0) pi = i; });
-    if(pi >= 0){ HK3D.focus("partner", pi); showPartner(M.partners[pi]); this.value = ""; }
+    if(pi >= 0){ if(!partnerShown(M.partners[pi])){ S.pStat = "all"; S.pType = ""; S.filter = ""; $("agentFilter").value = ""; redraw(); } HK3D.focus("partner", pi); showPartner(M.partners[pi]); this.value = ""; }
   };
 }
 function findList(){ var M = S.model, o = AGENTS.map(function(a){ return a.name; }).concat(M.travellers.map(function(t){ return who(t.name); }), M.partners.map(function(p){ return who(p.name); }));

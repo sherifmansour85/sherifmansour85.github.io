@@ -586,8 +586,7 @@ function update(){
   var onM = mat(0x3fae6a, {r:.4}), offM = mat(0x8a6a48, {r:.5}), roofOn = mat(0x2e8b57, {r:.4}), roofOff = mat(0x6e5236, {r:.5}), winM = mat(0xdff4ff, {r:.1, e:0x9fd3ff, ei:.25}), wallN = 0;
   /* partners: small buildings (green = on board, brown = not yet) with their name */
   M.partners.forEach(function(p, i){
-    if(!S.partners) return;
-    if(S.filter && S.filter !== p.agent) return;
+    if(!F.pshow(p)) return;
     var c = F.cat(p.cat), key = c[0].split(" ")[0], clinic = key === "Dental" || key === "Medical", h = clinic ? .38 : key === "Hotel" ? .7 : .45;
     var g = new T.Group(), pos, onWall = !p.ll;
     if(!onWall){ var v = Tll(p.ll), a = i*2.39, rr = .35 + (i%5)*.22; pos = new T.Vector3(v.x+Math.cos(a)*rr, v.y, v.z+Math.sin(a)*rr); }
@@ -949,7 +948,7 @@ function roamTick(dt){
 W.setCine = function(on){ W.cine = on; host.classList.toggle("cine", on); if(on){ orbit.goal = Object.assign({}, VIEWS.overview, {r:58, th:orbit.th}); orbit.follow = false; } };
 var attnI = -1;
 W.nextIssue = function(){
-  var A = (S.model && S.model.attn) || []; if(!A.length) return 0;
+  var A = ((S.model && S.model.attn) || []).filter(function(a){ return a.kind !== "partner" || F.pshow(S.model.partners[a.i]); }); if(!A.length) return 0;
   attnI = (attnI + 1) % A.length; var a = A[attnI];
   W.focus(a.kind, a.kind === "agent" ? a.id : a.i);
   openAttn(a); return A.length;
