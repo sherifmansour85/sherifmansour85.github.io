@@ -797,6 +797,7 @@
       <option value="review">Needs review</option>
       <option value="hasemail">Has email</option>
       <option value="phoneonly">Phone / WhatsApp only</option>
+      <option value="looksPartner">🤝 Look like partners (clinic, hotel, company)</option>
       <option value="legacy">From old (legacy) forms</option>
       <option value="oldagent">🤖 From old Zara agent (legacy chats)</option>
       <option value="pending">⏳ All pending (hospital, tourism company, waiting for reply)</option>
@@ -2385,6 +2386,7 @@
     var reviewP = ALL.filter(function(r){ return open(r) && partnerFlagKey(r)==="review"; }).length;
     var helpHigh = ALL_HELP.filter(function(r){ return open(r) && !lastContacted(r) && ((state[r.id]&&state[r.id].priority) || r.priority)==="High"; }).length;
     var legacyNever = ALL_CUST.filter(function(r){ return /legacy/i.test(r.source||"") && !lastContacted(r); }).length;
+    var lpC = activeC.filter(function(r){ return looksLikePartner(r); }).length;
     var nx = nextUp()[0];
     var tiles = [
       { cls: overdue ? "crit" : "good", ico: "⏰", num: overdue, lbl: "customers past the 12-hour reply promise", go: "Reply now →", act: ["customers", {"fc-view":"overdue"}] },
@@ -2394,6 +2396,7 @@
       { cls: reviewP ? "warn" : "good", ico: "🟣", num: reviewP, lbl: "new partner cards to review (possible duplicates)", go: "Review →", act: ["partners", {"f-view":"review"}] },
       { cls: helpHigh ? "info" : "good", ico: "🧰", num: helpHigh, lbl: "high-value job applicants not contacted yet", go: "Open list →", act: ["helpers", {"fh-prio":"High","fh-view":"notcontacted"}] }
     ];
+    if(lpC) tiles.push({ cls: "warn", ico: "🤝", num: lpC, lbl: "customers that look like partners (clinic, hotel, company)", go: "Sort them →", act: ["customers", {"fc-view":"looksPartner"}] });
     if(context==="announce") tiles.push({ cls: "info", ico: "📣", num: legacyNever, lbl: "old-form customers we never contacted", go: "Show them first ↓", act: ["announce", {"an-audience":"customers","an-archived":true,"an-sort":"lastcontact","an-reach":""}] });
     tiles.push({ cls: "info", ico: "📅", small: true, num: nx ? prettyDate(nx.date) + (nx.time ? " · " + nx.time : "") : "Nothing booked", lbl: nx ? nx.title : "No meetings or reminders coming up", go: "Open calendar →", act: ["calendar", {}] });
     var clear = !overdue && !attn && !awaiting && !urgentP && !reviewP;
@@ -2824,6 +2827,38 @@
     })[0];
     if(hit) return { name: (state[hit.id]&&state[hit.id].name)||hit.name, kind: "customer" };
     return null;
+  }
+
+  // ---- customers that are really partners (a clinic, hotel or company that wrote in) ----
+  var ORG_NAME_RE = /\b(clinic|clinics|hospital|hospitals|medical (center|centre|group)|dental (center|centre|care|group)|polyclinic|centre|center|hotel|hotels|resort|company|co\.|llc|l\.l\.c|ltd|inc|group|agency|tours|travel|tourism|pharma|laborator(y|ies)|labs?)\b|عيادة|عيادات|مستشفى|مستشفيات|مركز|شركة|فندق|منتجع|مجموعة|سياحة|وكالة|مختبر/i;
+  var PARTNER_TEXT_RE = /\b(partnership|partner with|become a partner|as a partner|collaborat\w*|cooperation|b2b|referral (fee|agreement|partner)|commission (rate|agreement)|we are an? (clinic|hospital|hotel|company|agency|medical|dental|travel|tour)|our (clinic|hospital|hotel|company|agency|centre|center|resort|team of doctors)|on behalf of (our|the) (clinic|hospital|hotel|company))\b|شراكة|تعاون|نحن (شركة|مستشفى|عيادة|مركز|فندق)|عيادتنا|مستشفانا|شركتنا|فندقنا/i;
+  function custText(r){
+    var s = state[r.id] || {};
+    return [s.summary!=null?s.summary:r.summary, r.subject, r.next_action,
+      (r.answers||[]).map(function(a){ return (a.question||"")+" "+(a.answer||""); }).join(" ")].join(" ");
+  }
+  function looksLikePartner(r){
+    var s = state[r.id] || {};
+    var name = s.name || r.name || "", type = s.enquiry_type || r.enquiry_type || "";
+    var em = (s.email!=null ? s.email : r.email), ph = (s.phone!=null ? s.phone : r.phone);
+    var dup = findDuplicate(em, ph, r.id);
+    if(dup && dup.kind==="partner") return { why: "same email or phone as partner " + dup.name, partner: dup.name };
+    if(/partner|b2b|business|supplier|vendor|provider/i.test(type)) return { why: "enquiry type is “" + type + "”" };
+    if(/^\s*(partner\b|jisr\b)/i.test(r.next_action||"") || /^\s*partner\s*:/i.test(custText(r))) return { why: "marked as a partner lead" };
+    var m = name.match(ORG_NAME_RE);
+    if(m) return { why: "name contains “" + m[0] + "”" };
+    m = custText(r).match(PARTNER_TEXT_RE);
+    if(m) return { why: "message says “" + m[0] + "”" };
+    return null;
+  }
+  function guessPartnerCategory(r){
+    var t = ((state[r.id]||{}).name || r.name || "") + " " + custText(r);
+    if(/dental|dentist|teeth|أسنان/i.test(t)) return "Dental Clinic";
+    if(/hospital|مستشفى/i.test(t)) return "Hospital";
+    if(/hotel|resort|tour|travel|tourism|فندق|منتجع|سياحة/i.test(t)) return "Tourism & Hospitality";
+    if(/wellness|spa\b|سبا/i.test(t)) return "Wellness/Resort";
+    if(/agency|referral|وكالة/i.test(t)) return "Referral Agency";
+    return "Clinic (Other)";
   }
 
   // ---- view toggle ----
@@ -3577,6 +3612,7 @@
       if((view==="waiting"||view==="ready"||view==="review") && f!==view) return false;
       if(view==="hasemail" && !effEmail) return false;
       if(view==="phoneonly" && (effEmail || !effPhone)) return false;
+      if(view==="looksPartner" && !looksLikePartner(r)) return false;
       if(view==="pending" && !isPending(effStatus)) return false;
       if(q){
         var effName = s.name || r.name;
@@ -3621,6 +3657,7 @@
       var effNextAction = st.next_action || r.next_action || "Follow up";
       var edited = !!(st.name||st.enquiry_type||st.status||st.email!=null||st.phone!=null||st.summary!=null||st.next_action);
       var dup = findDuplicate(effEmail, effPhone, r.id);
+      var lp = deleted ? null : looksLikePartner(r);
       var matches = matchingPartners(effType);
       var atts = r.attachments || [];
       var slaHtml = "";
@@ -3642,6 +3679,7 @@
               '<span class="pill '+custPillClass("status",effStatus)+'">'+esc(effStatus)+'</span>'+
               slaHtml+
               (dup ? '<span class="dup-flag">⚠ Also a '+dup.kind+': '+esc(dup.name)+'</span>' : '')+
+              (lp ? '<span class="dup-flag lp-flag" title="'+esc(lp.why)+'">🤝 Looks like a partner — '+esc(lp.why)+'</span>' : '')+
               (edited ? '<span class="pill neu">edited</span>' : '')+
               '<span class="pill neu">'+esc(effType)+'</span>'+
               (cCountry ? '<span class="pill neu">🌍 '+esc(cCountry)+'</span>' : '')+
@@ -3674,6 +3712,7 @@
             ((!(r.thread && r.thread.length)) && (r.email_link || (r.answers && r.answers.length)) ? '<button type="button" class="btn full-email-btn" title="Read the whole email here in the Hub">📧 View email</button>' : '')+
             '<button class="btn remind-toggle">Set a reminder</button>'+
             '<button class="btn book-toggle">Book a call</button>'+
+            (lp ? '<button type="button" class="btn move-partner-btn" title="'+(lp.partner?'Already in Partners: remove this copy from Customers':'Create a partner record from this enquiry and take it out of Customers')+'">'+(lp.partner?'🤝 Remove (already a partner)':'🤝 Move to Partners')+'</button>' : '')+
             '<button class="btn contact-toggle">+ Add contact</button>'+
             '<button class="btn edit-toggle">Edit</button>'+
             (atts.length ? '<button class="btn atts-toggle">📎 Attachments ('+atts.length+')</button>' : '')+
@@ -6289,6 +6328,41 @@
     state[id] = state[id] || {}; state[id].removed = true; saveState(state);
     applyRemoved(); rerenderAll(); renderAllSugg();
     toast("Deleted “" + nm + "”. Undo from 🕘 History if this was a mistake.");
+  });
+
+  // ---- Move a customer that is really a partner into Partners ----
+  document.addEventListener("click", function(e){
+    var b = e.target.closest(".move-partner-btn"); if(!b) return;
+    var card = b.closest(".card[data-id]"); if(!card) return;
+    var id = card.getAttribute("data-id");
+    var r = ALL_CUST.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+    var s = state[id] || {}, lp = looksLikePartner(r) || { why: "chosen by hand" };
+    var nm = s.name || r.name || "(no name)";
+    var em = (s.email!=null ? s.email : r.email) || "", ph = (s.phone!=null ? s.phone : r.phone) || "";
+    if(lp.partner){
+      if(!confirm("“" + nm + "” is already in Partners as “" + lp.partner + "”.\n\nRemove this copy from Customers? You can undo it from 🕘 History.")) return;
+    } else {
+      if(!confirm("Move “" + nm + "” to Partners?\n\nA new partner record (status New Inquiry) is made with their name, email, phone and message, and they leave the Customers list for everyone. You can undo it from 🕘 History.")) return;
+      var pid = "mv-" + id;
+      if(!ALL.some(function(x){ return x.id===pid; })){
+        var row = {
+          id: pid, name: nm, category: guessPartnerCategory(r), country: custCountry(r) || "",
+          status: "New Inquiry", priority: "Medium", contact: nm, phone: ph, email: em,
+          date: String(r.date || new Date().toISOString()).slice(0,10),
+          summary: ((s.summary!=null ? s.summary : r.summary) || "") + " (Moved from Customers: " + lp.why + ".)",
+          next_action: "Reply about partnership", custom: true, moved_from: id
+        };
+        if(r.thread) row.thread = r.thread;
+        if(r.answers) row.answers = r.answers;
+        if(r.source) row.source = r.source;
+        var custom = loadCustom(); custom.push(row); saveCustom(custom);
+        ALL.push(row); if(RAW_P!==ALL) RAW_P.push(row);
+        buildFilterOptions();
+      }
+    }
+    state[id] = state[id] || {}; state[id].removed = true; saveState(state);
+    applyRemoved(); rerenderAll(); renderAllSugg();
+    toast(lp.partner ? "Removed “" + nm + "” from Customers (already a partner)." : "Moved “" + nm + "” to Partners. Undo from 🕘 History.");
   });
 
   // ---- who is using the Hub ----
