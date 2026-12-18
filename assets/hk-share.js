@@ -24,9 +24,9 @@
   var ENGINE="own";
   function init(){
     var b=document.getElementById("hkAi"),p=document.getElementById("hkAiPanel");if(!b||!p)return;
+    /* nothing (app-install prompt, cookie bar) may cover the chat while it is open */
+    try{var st0=document.createElement("style");st0.textContent="body.hk-ai-open #hkInst,body.hk-ai-open #hkCc{display:none!important}";document.head.appendChild(st0);}catch(e){}
     if(ENGINE==="jotform"){
-      /* nothing (app-install prompt, cookie bar) may cover the chat while it is open */
-      try{var st0=document.createElement("style");st0.textContent="body.hk-ai-open #hkInst,body.hk-ai-open #hkCc{display:none!important}";document.head.appendChild(st0);}catch(e){}
       /* keep each page's own Jotform panel; the shareable link www.hayakkom.com/zara/ (?zara=1) still opens it */
       try{var q0=new URLSearchParams(location.search);if(q0.has("zara")){
         try{sessionStorage.setItem("hk-zinv-off","1");}catch(e){}
@@ -37,8 +37,25 @@
     var fr=document.getElementById("hkAiFrame");if(fr)fr.remove();
     var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);b=nb;
     var lt=document.getElementById("hkAiLoadText");if(lt&&/^ar/.test(document.documentElement.lang||""))lt.textContent="جارٍ فتح زارا…";
-    var loaded=false;
-    function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src="/assets/hk-zara.js?v=20";s.async=true;document.head.appendChild(s);}
+    /* the page's own (older) script may already have opened the panel and hidden its loader before this ran:
+       show the loader again; if Zara does not start, say so and offer a retry and WhatsApp instead of waiting forever */
+    var lw=document.getElementById("hkAiLoad");if(lw)lw.classList.remove("gone");
+    var loaded=false,failT=0;
+    function zFail(){
+      if(window.__hkZara&&p.querySelector(".zr-in"))return;
+      var t=document.getElementById("hkAiLoadText");if(!t)return;
+      var lg=/^ar/.test(document.documentElement.lang||"")||/^\/ar(\/|$)/.test(location.pathname)?"ar":/^\/ru(\/|$)/.test(location.pathname)?"ru":"en";
+      var M={en:["The assistant didn't load.","Try again","Chat on WhatsApp"],ar:["لم يتم تحميل المساعدة.","حاول مرة أخرى","تواصل عبر واتساب"],ru:["Ассистент не загрузился.","Повторить","Написать в WhatsApp"]}[lg];
+      var d=document.querySelector("#hkAiLoad .ai-dots");if(d)d.style.display="none";
+      t.innerHTML="";t.appendChild(document.createTextNode(M[0]));t.appendChild(document.createElement("br"));
+      var r=document.createElement("button");r.type="button";r.textContent=M[1];r.style.cssText="margin:10px 6px 0;padding:8px 14px;border-radius:999px;border:1.5px solid #0B6B73;background:#fff;color:#0B6B73;font:inherit;font-weight:700;cursor:pointer";
+      r.addEventListener("click",function(){loaded=false;t.textContent="…";if(d)d.style.display="";load();});
+      var w=document.createElement("a");w.href="https://wa.me/201031567949";w.target="_blank";w.rel="noopener";w.textContent=M[2];w.style.cssText="display:inline-block;margin:10px 6px 0;padding:8px 14px;border-radius:999px;background:#25D366;color:#fff;font-weight:700;text-decoration:none";
+      t.appendChild(r);t.appendChild(w);
+    }
+    function load(){if(loaded)return;loaded=true;var s=document.createElement("script");s.src="/assets/hk-zara.js?v=20";s.async=true;s.onerror=zFail;document.head.appendChild(s);
+      clearTimeout(failT);failT=setTimeout(zFail,15000);}
+    if(!p.hidden){document.body.classList.add("hk-ai-open");load();}
     ["pointerenter","touchstart","focus"].forEach(function(ev){b.addEventListener(ev,load,{once:true,passive:true});});
     b.addEventListener("click",function(){
       load();var opening=p.hidden;p.hidden=!opening;document.body.classList.toggle("hk-ai-open",opening);
