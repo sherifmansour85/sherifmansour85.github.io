@@ -1194,7 +1194,16 @@ if(document.readyState==="complete"){setTimeout(L,500)}else{window.addEventListe
     ".sp-grid>div:first-child{display:contents}"+
     ".sp-grid>div:first-child>*{order:3}"+
     ".sp-grid>div:first-child>*:first-child{order:1}"+
-    ".sp-grid>.enquiry-box{order:2;scroll-margin-top:72px}}";
+    ".sp-grid>.enquiry-box{order:2;scroll-margin-top:72px}"+
+    /* nothing in the price section may be wider than the phone: long price lines wrap between the two prices,
+       each price itself stays on one line */
+    ".sp-grid>*,.sp-grid>div:first-child>*,.price-block,.price-row,.price-row-main,.price-row-figure{min-width:0;max-width:100%}"+
+    ".price-value,.price-wide{white-space:normal!important;overflow-wrap:anywhere}.price-value bdi,.price-wide bdi{white-space:nowrap}"+
+    "html body .hk-pc{width:100%;max-width:100%;min-width:0}html body .hk-pc-row{flex-wrap:wrap}"+
+    "html body .hk-pc-row span:first-child{flex:1 1 160px;min-width:0}"+
+    /* wide tables scroll inside their own box instead of widening the page; grids never ask for more than the screen */
+    ".hkp-table{display:block;max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}.hkp-table th,.hkp-table td{padding:9px 10px}"+
+    ".track-grid{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))!important}}";
   (document.head||document.documentElement).appendChild(st);
 })();
 
